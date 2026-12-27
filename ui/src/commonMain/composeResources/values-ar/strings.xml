@@ -1087,6 +1087,8 @@
     <string name="about_tagline">محرك أقراصك السحابي الخاص، محفوظ في قناة Telegram خاصة.</string>
     <string name="about_telegram">قناة Telegram</string>
     <string name="about_telegram_summary">إعلانات الإصدارات والنقاش</string>
+    <string name="about_developer">المطوّر</string>
+    <string name="about_developer_summary">تطوير @Dictator_EG</string>
     <string name="about_update_download">تنزيل</string>
     <string name="about_update_from">المثبت %1$s، والمتاح %2$s</string>
     <string name="about_update_later">لاحقًا</string>
