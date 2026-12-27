@@ -4,6 +4,6 @@ object AppLinks {
     const val REPOSITORY = "https://github.com/Mahmud0808/TeleDrive"
     const val RELEASES = "https://github.com/Mahmud0808/TeleDrive/releases"
     const val ISSUES = "https://github.com/Mahmud0808/TeleDrive/issues"
-    const val TELEGRAM = "https://t.me/DrDsProjects"
+    const val TELEGRAM = "https://t.me/Dictator_EG"
     const val DONATE = "https://www.buymeacoffee.com/DrDisagree"
 }
