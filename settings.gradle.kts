@@ -44,7 +44,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TeleDrive"
+rootProject.name = "Dict_Drive"
 include(":android")
 include(":shared")
 include(":desktop")
