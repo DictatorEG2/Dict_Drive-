@@ -8,9 +8,11 @@ Only sharing behavior that can be performed and verified directly by the install
 
 ## What works without a server
 
-- A user can select a file that has a local copy on the device and invoke Android's system share sheet.
-- The receiving device can accept the shared file in Dict_Drive through the existing Android `ACTION_SEND` / `ACTION_SEND_MULTIPLE` import flow, provided Dict_Drive is installed and selected as the receiving app.
-- Files that exist only in the user's private Telegram drive must first be downloaded/made available locally before this local sharing flow can share them.
+- A user can select one or more files that have local copies and invoke Android's system share sheet.
+- A user can select one or more folders; Dict_Drive exports their files into a ZIP archive in the app cache, preserving folder paths, then opens the system share sheet for that archive.
+- Files inside a selected folder must all be present and readable locally; the operation stops with a notice if any are missing.
+- The receiving device can accept a shared file or ZIP in Dict_Drive through the existing Android `ACTION_SEND` / `ACTION_SEND_MULTIPLE` import flow, provided Dict_Drive is installed and selected as the receiving app.
+- Files that exist only in the user's private Telegram drive must first be downloaded/made available locally before folder export can proceed.
 - No public Telegram channel is used as a sharing destination.
 
 ## What is deliberately not promised
@@ -26,7 +28,7 @@ A URL containing a Telegram message identifier is not sufficient authorization t
 ## Scope limits
 
 - This implementation is a local share-sheet transfer, not a permanent/temporary share-link system.
-- Folder sharing is not included in this no-server scope. It must not be represented as implemented until a tested folder-export/import flow exists.
+- Folder sharing here means exporting a ZIP from locally available copies. It is not a remotely browsable folder link.
 - Password-protected public links, expiry enforcement, global use/download limits, and remote revocation are out of scope.
 - The app must show a clear local-availability message instead of silently pretending a cloud-only file was shared.
 
