@@ -14,6 +14,7 @@ import com.drdisagree.teledrive.core.files.ImportedFile
 import com.drdisagree.teledrive.core.files.MergedFolders
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.PendingShare
+import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.DriveFolder
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
@@ -108,7 +109,8 @@ class FilesViewModel(
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
     private val clipboard: FileClipboard,
     private val notices: UserNotices,
-    private val mergedFolders: MergedFolders
+    private val mergedFolders: MergedFolders,
+    private val storagePaths: AppStoragePaths
 ) : ViewModel() {
 
     private val folderId: String? = savedStateHandle.toRoute<Route.Files>().folderId
@@ -960,13 +962,46 @@ class FilesViewModel(
     }
 
     fun shareSelected() {
-        val ids = selection.value.toList()
-        if (ids.isEmpty()) return
+        val fileIds = selection.value.toList()
+        val folderIds = folderSelection.value.toList()
+        if (fileIds.isEmpty() && folderIds.isEmpty()) return
 
         clearSelection()
 
         viewModelScope.launch {
-            val files = fileRepository.getFiles(ids)
+            val selectedFiles = fileRepository.getFiles(fileIds)
+            val folderFileIds = folderIds.flatMap { fileRepository.fileIdsInTree(it) }
+            val files = (selectedFiles + fileRepository.getFiles(folderFileIds))
+                .distinctBy { it.id }
+
+            if (files.isEmpty()) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_nothing_here_yet))
+                return@launch
+            }
+
+            if (folderIds.isNotEmpty()) {
+                val localFiles = files.filter { file ->
+                    file.localPath?.let { path -> java.io.File(path).isFile && java.io.File(path).canRead() } == true
+                }
+                if (localFiles.size != files.size) {
+                    _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
+                    return@launch
+                }
+
+                runCatching {
+                    createFolderShareArchive(
+                        files = files,
+                        fileRepository = fileRepository,
+                        cacheDirectory = storagePaths.cacheDir
+                    )
+                }.onSuccess { archive ->
+                    _shareRequests.tryEmit(ShareRequest(listOf(archive.absolutePath), "application/zip"))
+                }.onFailure {
+                    _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
+                }
+                return@launch
+            }
+
             val paths = files.mapNotNull { it.localPath }
             if (paths.isEmpty()) {
                 _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
