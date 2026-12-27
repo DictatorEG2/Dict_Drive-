@@ -376,14 +376,12 @@ fun FilesScreen(
         }
 
         val actions = buildList {
-            if (filesOnly) {
-                add(
-                    MenuAction(
-                        label = stringResource(Res.string.common_share),
-                        icon = Icons.Filled.Share
-                    ) { viewModel.shareSelected() }
-                )
-            }
+            add(
+                MenuAction(
+                    label = stringResource(Res.string.common_share),
+                    icon = Icons.Filled.Share
+                ) { viewModel.shareSelected() }
+            )
 
             if (state.selectionCount == 1) {
                 add(
