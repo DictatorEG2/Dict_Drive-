@@ -999,6 +999,8 @@
     <string name="about_tagline">Your own cloud drive, stored in a private Telegram channel.</string>
     <string name="about_telegram">Telegram channel</string>
     <string name="about_telegram_summary">Release announcements and discussion</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_developer_summary">Developed by @Dictator_EG</string>
     <string name="about_update_download">Download</string>
     <string name="about_update_from">Installed %1$s, available %2$s</string>
     <string name="about_update_later">Later</string>
