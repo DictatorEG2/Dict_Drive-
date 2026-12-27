@@ -53,7 +53,7 @@ transfers and the entire UI layer, and all of them browse the same drive.
 - **Streaming**: video and audio play straight from Telegram with seeking, encrypted files included
 - **Previews**: images, text and ZIP contents open inline, and PDFs too on Android
 - **Multiple drives**: separate channels for personal, work or photos on one account, each backing up its own folders
-- **Sharing**: import files from the Android share sheet and share selected files that are already available on this device through Android's share sheet. This is direct device-to-device/app sharing, not a hosted link service; public links and folder-link sharing are not provided.
+- **Sharing**: share locally available files through Android's share sheet, or export selected folders as ZIP archives before sharing. This is direct file transfer/export, not a hosted link service; public internet links are not provided.
 - **Transfers**: parallel queue with pause and resume that survives reboots
 - **Recovery**: reinstall, sign in, enter your passphrase, and the whole drive is back
 - **Device security**: biometric app lock, screenshot blocking and an encrypted local cache
