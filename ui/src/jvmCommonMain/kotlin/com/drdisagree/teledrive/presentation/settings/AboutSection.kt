@@ -33,6 +33,8 @@ import com.drdisagree.teledrive.resources.about_check_updates
 import com.drdisagree.teledrive.resources.about_check_updates_summary
 import com.drdisagree.teledrive.resources.about_checking
 import com.drdisagree.teledrive.resources.about_donate
+import com.drdisagree.teledrive.resources.about_developer
+import com.drdisagree.teledrive.resources.about_developer_summary
 import com.drdisagree.teledrive.resources.about_donate_summary
 import com.drdisagree.teledrive.resources.about_section_project
 import com.drdisagree.teledrive.resources.about_section_updates
@@ -142,6 +144,15 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(Res.string.about_telegram),
                 icon = Icons.AutoMirrored.Filled.Send,
                 subtitle = stringResource(Res.string.about_telegram_summary),
+                onClick = { urlOpener.open(AppLinks.TELEGRAM) }
+            )
+        }
+
+        add {
+            SettingsClickRow(
+                title = stringResource(Res.string.about_developer),
+                icon = Icons.Filled.Code,
+                subtitle = stringResource(Res.string.about_developer_summary),
                 onClick = { urlOpener.open(AppLinks.TELEGRAM) }
             )
         }
