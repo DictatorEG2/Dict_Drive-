@@ -141,14 +141,18 @@ class PreviewViewModel(
                 }
             )
 
-            val ids = fileRepository.fileIds(spec)
-            val position = ids.indexOf(target.id)
-            val files = if (position < 0) {
+            val files = if (publicShareFile?.id == target.id) {
                 listOf(target)
             } else {
-                val opened = PageWindow(ids, position, PAGE_WINDOW)
-                window = opened
-                filesFor(opened.initial)
+                val ids = fileRepository.fileIds(spec)
+                val position = ids.indexOf(target.id)
+                if (position < 0) {
+                    listOf(target)
+                } else {
+                    val opened = PageWindow(ids, position, PAGE_WINDOW)
+                    window = opened
+                    filesFor(opened.initial)
+                }
             }
 
             _uiState.update {
