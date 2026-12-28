@@ -12,7 +12,7 @@ Implemented in the current branch:
 - Preserve the public-share marker and username in the refreshed channel list.
 - Register it as a separate drive. The private storage drive remains unchanged.
 - User switches to the public drive before uploading files to publish; uploads go directly to the selected channel.
-- Share selected files already in the public channel using `dictdrive://share/public?channel=<username>&message=<message-id>`.
+- Share selected files already in the public channel using a Dict_Drive custom URI plus a Telegram HTTPS fallback.
 - Android receives the URI and navigates to the existing native preview screen.
 - The preview resolves the public username through TDLib, fetches the message, and creates an in-memory read-only `DriveFile` model; it does not create a fake database row.
 - The shared preview supports the normal content resolver, streaming path, and direct Telegram document download.
