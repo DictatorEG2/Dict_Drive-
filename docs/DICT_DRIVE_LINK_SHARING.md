@@ -1,45 +1,43 @@
-# Dict_Drive in-app file sharing links
+# Dict_Drive public-channel sharing
 
-## Goal
+## Current behavior
 
-A Dict_Drive share link identifies the original Telegram-backed file. It is not a Telegram message URL, a copied file, a ZIP archive, or an upload to another service.
+Dict_Drive can create a second Telegram channel for public sharing. The channel is separate from the private storage drive and is marked with `#dictdrive-public-share` so the app can rediscover it after a local index rebuild.
 
-## Proposed local link contract
+- The user chooses a channel title and public Telegram username.
+- TDLib creates the channel from the signed-in user's Telegram account and assigns the username. No bot or external backend is involved.
+- The new channel is registered as a separate drive. The user switches to it before uploading files they intend to publish.
+- Uploads go directly to the currently selected drive. Dict_Drive does not move or copy files from the private storage channel into the public channel.
+- For files already stored in the configured public channel, the Share action copies their Telegram public message links (`https://t.me/<username>/<message-id>`) after a public-access confirmation.
+- Encrypted files are rejected by this link-sharing path because recipients do not have the private drive's encryption key.
+
+## Privacy warning
+
+A public channel is not private. Anyone who has the channel link or a message link can view content posted there. The app warns during channel creation and again before copying a public file link.
+
+## Important limitation
+
+The current MVP copies a Telegram public message URL. It opens the Telegram public message, not a Dict_Drive in-app preview. The earlier custom URI proposal,
 
 `dictdrive://share/file?chat=<telegram-chat-id>&message=<telegram-message-id>`
 
-- `chat` and `message` are required positive Telegram identifiers.
-- The app must validate both values before attempting a Telegram lookup.
-- The receiving app must resolve the reference with TDLib's `getDocument(chatId, messageId)`.
-- A valid Telegram message is not sufficient by itself: the receiving account must have permission to access that chat/message.
-- A missing message, inaccessible private channel, or unsupported media type must produce a clear in-app error.
+is not implemented as a receiving flow. Android's `MainActivity` still needs URI parsing, and the app needs a dedicated shared-file preview that resolves a `RemoteDocument` without requiring a local `DriveFile` row. Do not present the custom URI as working until that flow is implemented and tested.
 
-## Important implementation constraints
+## Constraints
 
-1. A recipient's local database does not contain the sender's DriveFile ID. The receiving flow must build a temporary preview model from the resolved RemoteDocument; navigating to the ordinary local `Route.Preview(fileId)` is not sufficient.
-2. The current preview resolver expects a DriveFile and uses the recipient's local Drive key for encrypted content. A link containing only chat/message identifiers cannot transfer or bypass that key.
-3. Until a secure key-sharing design exists, encrypted files must not be advertised as shareable through this link. Do not put encryption keys in query parameters or ordinary share text.
-4. This custom scheme can open Dict_Drive when installed, but it is not a universal HTTPS link. A verified HTTPS Android App Link requires a real domain controlled by the app owner and a hosted `/.well-known/assetlinks.json`; no domain is assumed by this project.
-5. No backend, file duplication, Telegram bot, or channel migration is required for the basic reference-link design.
+1. No Telegram bot, server, file copy, cross-channel transfer, or duplicate upload is part of this feature.
+2. A file must already be posted in the public share channel before a public message link can be shared.
+3. Files uploaded while the public share drive is active are published directly to that channel. The user must switch back to the private drive for private uploads.
+4. A public message link only works while the channel and message remain available and public.
+5. Encrypted files must not be shared using ordinary public Telegram links.
 
-## Current codebase findings
+## Implementation status
 
-- Android's `MainActivity` currently handles Android file-share intents and notification targets, but does not parse `intent.data` as a Dict_Drive share link.
-- `AndroidManifest.xml` does not currently register a `dictdrive` URI intent filter.
-- `TelegramClient.getDocument(chatId, messageId)` already exists.
-- `RemoteDocument` already carries the Telegram chat ID, message ID, remote file ID, filename, MIME type, size, and thumbnail.
-- `PreviewContentResolver` currently accepts a `DriveFile`, not a `RemoteDocument`.
-- The existing file-share action is local-file/ZIP oriented. It must be changed for this feature rather than silently reusing that path.
-
-## Safe implementation order
-
-1. Add a validated share-link builder/parser and unit tests.
-2. Add Android URI registration and pass parsed targets through the app lifecycle.
-3. Add a dedicated shared-file route that resolves `RemoteDocument` through TDLib and presents it without requiring a local database row.
-4. Add a text-share action that sends the generated Dict_Drive URI.
-5. Handle access failures and encrypted-file restrictions explicitly.
-6. Add verified HTTPS App Links only after a real domain is configured.
-
-## Status
-
-This document records the verified integration contract and blockers. It does not claim that share links are already generated, opened, or tested in the app.
+- [x] Create public channel through the signed-in TDLib account.
+- [x] Store public channel ID and username in device preferences.
+- [x] Rediscover owned public share channels by their description marker.
+- [x] Register the public channel as a separate drive without switching away from the private drive.
+- [x] Generate Telegram message links for files already in that public channel.
+- [x] Show public-access warnings and reject encrypted-file link sharing.
+- [ ] Add Dict_Drive custom-link receiving and in-app preview.
+- [ ] Run Android and desktop compile/tests and verify on a real Telegram account.
