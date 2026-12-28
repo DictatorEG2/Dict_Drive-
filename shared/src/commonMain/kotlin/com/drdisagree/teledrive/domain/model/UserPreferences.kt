@@ -3,6 +3,8 @@ package com.drdisagree.teledrive.domain.model
 data class UserPreferences(
     val onboardingComplete: Boolean = false,
     val storageChatId: Long? = null,
+    val publicShareChatId: Long? = null,
+    val publicShareUsername: String? = null,
 
     val autoBackupEnabled: Boolean = false,
     val instantBackupEnabled: Boolean = true,
