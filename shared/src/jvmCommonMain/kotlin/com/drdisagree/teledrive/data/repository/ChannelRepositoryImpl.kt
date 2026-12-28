@@ -41,11 +41,18 @@ class ChannelRepositoryImpl(
 
     override fun observeChannels(): Flow<List<DriveChannel>> = combine(
         channelDao.observeAll(),
-        settingsRepository.preferences.map { it.storageChatId },
+        settingsRepository.preferences,
         syncRepository.lockedFileCounts,
         driveKeys.changes
-    ) { channels, activeId, locked, _ ->
-        channels.map { channel -> channel.toDomain(activeId, locked[channel.chatId] ?: 0) }
+    ) { channels, prefs, locked, _ ->
+        channels.map { channel ->
+            channel.toDomain(prefs.storageChatId, locked[channel.chatId] ?: 0).copy(
+                isPublicShare = channel.chatId == prefs.publicShareChatId,
+                publicUsername = prefs.publicShareUsername.takeIf {
+                    channel.chatId == prefs.publicShareChatId
+                }
+            )
+        }
     }
 
     override suspend fun refresh(): AppResult<List<DriveChannel>> = runTelegram {
@@ -55,6 +62,14 @@ class ChannelRepositoryImpl(
             )
 
         val now = System.currentTimeMillis()
+        remote.firstOrNull { it.isPublicShare }?.let { publicChannel ->
+            settingsRepository.update {
+                it.copy(
+                    publicShareChatId = publicChannel.chatId,
+                    publicShareUsername = publicChannel.publicUsername
+                )
+            }
+        }
         for (channel in remote) {
             val known = channelDao.byId(channel.chatId)
             if (known == null) {
@@ -180,6 +195,37 @@ class ChannelRepositoryImpl(
         seedDefaultsOnce(created.chatId)
         SafeLog.d(TAG, "Registered a new drive channel")
         AppResult.Success(channelDao.byId(created.chatId)!!.toDomain(activeId = null))
+    }
+
+    override suspend fun createPublicShareChannel(
+        label: String,
+        username: String
+    ): AppResult<DriveChannel> = runTelegram {
+        val created = telegramClient.createPublicShareChannel(label, username)
+        val now = System.currentTimeMillis()
+        channelDao.upsert(
+            StorageChannelEntity(
+                chatId = created.chatId,
+                title = created.title,
+                encryptUploads = false,
+                addedAt = now,
+                lastOpenedAt = 0
+            )
+        )
+        settingsRepository.update {
+            it.copy(
+                publicShareChatId = created.chatId,
+                publicShareUsername = created.publicUsername
+            )
+        }
+        seedDefaultsOnce(created.chatId)
+        SafeLog.d(TAG, "Registered a public share drive")
+        AppResult.Success(
+            channelDao.byId(created.chatId)!!.toDomain(activeId = null).copy(
+                isPublicShare = true,
+                publicUsername = created.publicUsername
+            )
+        )
     }
 
     override suspend fun switchTo(chatId: Long, index: Boolean): AppResult<Unit> {
