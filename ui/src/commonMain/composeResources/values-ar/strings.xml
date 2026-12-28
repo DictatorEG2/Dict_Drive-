@@ -481,6 +481,11 @@
     <string name="files_share_destination_confirm">الحفظ هنا</string>
     <string name="files_share_destination_title">حفظ الملفات المشتركة في</string>
     <string name="files_share_needs_local">نزّل هذه الملفات قبل مشاركتها</string>
+    <string name="files_share_public_encrypted">لا يمكن مشاركة الملفات المشفرة عبر قناة Telegram عامة.</string>
+    <string name="files_share_public_channel_missing">قناة المشاركة العامة غير مضبوطة. أعد ربطها من صفحة القنوات.</string>
+    <string name="files_public_share_warning_title">مشاركة رابط عام؟</string>
+    <string name="files_public_share_warning">يمكن لأي شخص يملك رابط القناة العامة أو رابط هذه الرسالة مشاهدة الملف المنشور. هل تريد المتابعة؟</string>
+    <string name="files_public_share_link_copied">تم نسخ رابط الملف العام</string>
     <string name="files_show_in_file_manager">إظهار في مدير الملفات</string>
     <string name="files_sort">ترتيب</string>
     <string name="files_sort_ascending">تصاعدي</string>
