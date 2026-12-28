@@ -999,9 +999,10 @@ class FilesViewModel(
                     return@launch
                 }
                 val links = files.map { file ->
-                    "dictdrive://share/public?channel=$publicUsername&message=${file.messageId}"
+                    "Dict_Drive: dictdrive://share/public?channel=$publicUsername&message=${file.messageId}\n" +
+                        "Telegram: https://t.me/$publicUsername/${file.messageId}"
                 }
-                _shareLinkRequests.tryEmit(links.joinToString("\n"))
+                _shareLinkRequests.tryEmit(links.joinToString("\n\n"))
                 return@launch
             }
 
