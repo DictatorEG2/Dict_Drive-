@@ -123,10 +123,31 @@ class MainActivity : FragmentActivity() {
         pendingShare.offerText(sharedText)
 
         notificationTarget.value = when {
+            publicShareTarget(intent) != null -> publicShareTarget(intent)
             shared.isNotEmpty() -> NotificationTarget(AppNotifications.DESTINATION_FILES)
             !sharedText.isNullOrBlank() -> NotificationTarget(AppNotifications.DESTINATION_NOTE)
             else -> targetOf(intent)
         }
+    }
+
+    private fun publicShareTarget(intent: Intent?): NotificationTarget? {
+        if (intent?.action != Intent.ACTION_VIEW) return null
+        val uri = intent.data ?: return null
+        if (uri.scheme != "dictdrive" || uri.host != "share" ||
+            uri.pathSegments.firstOrNull() != "public"
+        ) return null
+
+        val username = uri.getQueryParameter("channel")
+            ?.trim()
+            ?.removePrefix("@")
+            ?.takeIf { it.matches(Regex("[A-Za-z][A-Za-z0-9_]{4,31}")) }
+            ?: return null
+        val messageId = uri.getQueryParameter("message")
+            ?.toLongOrNull()
+            ?.takeIf { it > 0 }
+            ?: return null
+
+        return NotificationTarget("PUBLIC_SHARE|$username|$messageId")
     }
 
     private fun sharedUris(intent: Intent?): List<Uri> = when (intent?.action) {
