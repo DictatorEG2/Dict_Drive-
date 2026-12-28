@@ -53,6 +53,7 @@ import com.drdisagree.teledrive.resources.channels_drive_actions
 import com.drdisagree.teledrive.resources.channels_encrypted_files
 import com.drdisagree.teledrive.resources.channels_open_drive
 import com.drdisagree.teledrive.resources.channels_pause_backup
+import com.drdisagree.teledrive.resources.channels_public_badge
 import com.drdisagree.teledrive.resources.channels_resume_backup
 import com.drdisagree.teledrive.resources.common_rename
 import org.jetbrains.compose.resources.pluralStringResource
@@ -108,13 +109,24 @@ internal fun ChannelRow(
                 .weight(1f)
                 .padding(start = 14.dp)
         ) {
-            Text(
-                text = channel.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = channel.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (channel.isPublicShare) {
+                    Text(
+                        text = stringResource(Res.string.channels_public_badge),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            }
 
             Text(
                 text = channelSubtitle(
