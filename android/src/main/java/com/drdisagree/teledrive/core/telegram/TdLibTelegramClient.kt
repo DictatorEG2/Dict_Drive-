@@ -563,6 +563,45 @@ class TdLibTelegramClient(
         return StorageChannel(chatId = chat.id, title = title, documentCount = 0)
     }
 
+    override suspend fun createPublicShareChannel(label: String, username: String): StorageChannel {
+        awaitAuthorized()
+        val normalizedUsername = username.trim().removePrefix("@")
+        require(normalizedUsername.matches(Regex("[A-Za-z][A-Za-z0-9_]{4,31}"))) {
+            "Telegram public usernames must be 5–32 characters and start with a letter"
+        }
+
+        val title = driveTitle(label)
+        val chat = send<TdApi.Chat>(
+            TdApi.CreateNewSupergroupChat(
+                title,
+                false,
+                true,
+                PUBLIC_SHARE_CHAT_MARKER,
+                null,
+                0,
+                false
+            )
+        )
+        val supergroupId = (chat.type as? TdApi.ChatTypeSupergroup)?.supergroupId
+            ?: throw TelegramException(500, "Created channel has an unexpected chat type")
+
+        try {
+            send<TdApi.Ok>(TdApi.SetSupergroupUsername(supergroupId, normalizedUsername))
+        } catch (error: Throwable) {
+            runCatching { send<TdApi.Ok>(TdApi.DeleteChat(chat.id)) }
+            throw error
+        }
+
+        SafeLog.d(TAG, "Created a public share channel")
+        return StorageChannel(
+            chatId = chat.id,
+            title = title,
+            documentCount = 0,
+            isPublicShare = true,
+            publicUsername = normalizedUsername
+        )
+    }
+
     override suspend fun editDocument(
         chatId: Long,
         messageId: Long,
@@ -755,21 +794,31 @@ class TdLibTelegramClient(
 
                 if (!type.isChannel) return@nullIfInaccessible null
 
-                val supergroup = send(TdApi.GetSupergroup(type.supergroupId))
-                if (!supergroup.isOwnPrivate()) return@nullIfInaccessible null
+                val supergroup = send<TdApi.Supergroup>(TdApi.GetSupergroup(type.supergroupId))
+                val fullInfo = send<TdApi.SupergroupFullInfo>(
+                    TdApi.GetSupergroupFullInfo(type.supergroupId)
+                )
+                val publicUsername = supergroup.usernames?.activeUsernames?.firstOrNull()
+                val isPublicShare = supergroup.status is TdApi.ChatMemberStatusCreator &&
+                    !publicUsername.isNullOrBlank() &&
+                    fullInfo.description.contains(PUBLIC_SHARE_CHAT_MARKER)
 
-                if (!isDriveTitle(chat.title)) {
-                    val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
-                    if (!fullInfo.description.contains(STORAGE_CHAT_MARKER)) {
-                        return@nullIfInaccessible null
-                    }
+                if (!supergroup.isOwnPrivate() && !isPublicShare) return@nullIfInaccessible null
+
+                if (!isDriveTitle(chat.title) &&
+                    !fullInfo.description.contains(STORAGE_CHAT_MARKER) &&
+                    !fullInfo.description.contains(PUBLIC_SHARE_CHAT_MARKER)
+                ) {
+                    return@nullIfInaccessible null
                 }
 
                 StorageChannel(
                     chatId = chatId,
                     title = chat.title,
                     photoPath = chat.photo?.small?.local?.path?.takeIf { it.isNotEmpty() },
-                    documentCount = documentCount(chatId)
+                    documentCount = documentCount(chatId),
+                    isPublicShare = isPublicShare,
+                    publicUsername = publicUsername
                 )
             }
         }
@@ -1537,6 +1586,7 @@ class TdLibTelegramClient(
         private const val CLOSE_WAIT_LIMIT_MS = 5_000L
         private const val PREVIEW_PRIORITY = 1
         const val STORAGE_CHAT_MARKER = "#teledrive-storage"
+        const val PUBLIC_SHARE_CHAT_MARKER = "#dictdrive-public-share"
     }
 }
 
