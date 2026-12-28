@@ -1360,9 +1360,22 @@ class TdLibTelegramClient(
         )
     )
 
-    override suspend fun getDocument(chatId: Long, messageId: Long): RemoteDocument? =
-        runCatching { send(TdApi.GetMessage(chatId, messageId)).toRemoteDocument() }
-            .getOrNull()
+    override suspend fun getDocument(chatId: Long, messageId: Long): RemoteDocument? {
+        awaitAuthorized()
+        val cached = runCatching {
+            send<TdApi.Message>(TdApi.GetMessage(chatId, messageId)).toRemoteDocument()
+        }.getOrNull()
+        if (cached != null) return cached
+
+        // GetMessage only reads TDLib's local database. Search around the exact id to fetch it
+        // from Telegram when this device has never opened the public channel before.
+        return runCatching {
+            searchMessages(chatId, messageId + 1L, 5)
+                .messages
+                .firstOrNull { it.id == messageId }
+                ?.toRemoteDocument()
+        }.getOrNull()
+    }
 
     override suspend fun editCaption(chatId: Long, messageId: Long, caption: String) {
         ownWrites.wroteCaption(messageId, caption)
