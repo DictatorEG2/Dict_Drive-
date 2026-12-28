@@ -656,6 +656,12 @@
     <string name="channels_look_drives">Look for drives</string>
     <string name="channels_looking_for_drives">Looking for drives</string>
     <string name="channels_new_drive">New drive</string>
+    <string name="channels_public_share_title">Create public share channel</string>
+    <string name="channels_public_username">Public channel username</string>
+    <string name="channels_public_warning">This channel is public. Anyone who has its channel or message link can view files posted there. Files uploaded while this drive is active are published directly to this public channel.</string>
+    <string name="channels_public_create">Create public channel</string>
+    <string name="channels_creating_public_share">Creating public share channel</string>
+    <string name="channels_public_share_created">Public share channel created. Switch to it before uploading files you want to share.</string>
     <string name="channels_no_drives_yet">No drives yet</string>
     <string name="channels_open_drive">Open drive</string>
     <string name="channels_opening_drive">Opening drive</string>
