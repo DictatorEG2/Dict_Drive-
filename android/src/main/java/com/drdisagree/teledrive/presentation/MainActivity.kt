@@ -135,7 +135,7 @@ class MainActivity : FragmentActivity() {
         if (intent?.action != Intent.ACTION_VIEW) return null
         val uri = intent.data ?: return null
         if (uri.scheme != "dictdrive" || uri.host != "share" ||
-            uri.pathSegments.firstOrNull() != "public"
+            uri.pathSegments != listOf("public")
         ) return null
 
         val username = uri.getQueryParameter("channel")
