@@ -750,6 +750,7 @@
     <string name="channels_looking_for_drives">جارٍ البحث عن محركات الأقراص</string>
     <string name="channels_new_drive">محرك أقراص جديد</string>
     <string name="channels_public_share_title">إنشاء قناة مشاركة عامة</string>
+    <string name="channels_public_badge">عامة</string>
     <string name="channels_public_username">اسم مستخدم القناة العامة</string>
     <string name="channels_public_warning">هذه قناة عامة. يمكن لأي شخص يملك رابط القناة أو رابط الرسالة مشاهدة الملفات المنشورة فيها. الملفات التي ترفعها أثناء تفعيل محرك الأقراص هذا ستُنشر مباشرة في القناة العامة.</string>
     <string name="channels_public_create">إنشاء قناة عامة</string>
@@ -802,7 +803,7 @@
     <string name="settings_rebuild_index_telegram">إعادة بناء الفهرس من Telegram</string>
     <string name="settings_removes_session_stored_api">يزيل الجلسة وبيانات اعتماد API المحفوظة</string>
     <string name="settings_restores_file_list">يستعيد قائمة الملفات من قناة التخزين</string>
-    <string name="settings_shown_channels_private_owned">القنوات المعروضة خاصة ومملوكة لك وتحمل اسم Dict_Drive.</string>
+    <string name="settings_shown_channels_private_owned">محركات التخزين مملوكة لك، وقد تظهر بينها قناة مشاركة عامة منفصلة.</string>
     <string name="settings_state_connected">متصل</string>
     <string name="settings_state_connecting">جارٍ الاتصال</string>
     <string name="settings_state_syncing">جارٍ المزامنة</string>
