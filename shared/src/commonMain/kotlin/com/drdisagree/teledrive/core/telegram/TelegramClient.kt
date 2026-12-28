@@ -22,6 +22,9 @@ interface TelegramClient {
 
     suspend fun createStorageChannel(label: String): StorageChannel
 
+    /** Creates a public channel used as a separate, directly-uploaded share drive. */
+    suspend fun createPublicShareChannel(label: String, username: String): StorageChannel
+
     /** Replaces a message's document in place, keeping its id and manifest. */
     suspend fun editDocument(
         chatId: Long,
