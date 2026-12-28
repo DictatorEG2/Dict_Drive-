@@ -403,7 +403,14 @@ class ChannelRepositoryImpl(
         channelDao.deleteFolders(chatId)
         channelDao.delete(chatId)
 
-        if (settingsRepository.preferences.first().storageChatId == chatId) {
+        val preferences = settingsRepository.preferences.first()
+        if (preferences.publicShareChatId == chatId) {
+            settingsRepository.update {
+                it.copy(publicShareChatId = null, publicShareUsername = null)
+            }
+        }
+
+        if (preferences.storageChatId == chatId) {
             val fallback = channelDao.all().firstOrNull()
             settingsRepository.update { it.copy(storageChatId = fallback?.chatId) }
             fallback?.let { channelOwnership.claimUnowned(it.chatId) }
