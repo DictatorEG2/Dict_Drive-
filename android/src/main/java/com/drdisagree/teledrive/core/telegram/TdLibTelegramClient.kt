@@ -1367,8 +1367,9 @@ class TdLibTelegramClient(
         }.getOrNull()
         if (cached != null) return cached
 
-        // GetMessage only reads TDLib's local database. Search around the exact id to fetch it
-        // from Telegram when this device has never opened the public channel before.
+        // GetMessage only reads TDLib's local database. Open the public chat and search
+        // around the exact id to fetch it when this device has never opened the channel before.
+        runCatching { send<TdApi.Ok>(TdApi.OpenChat(chatId)) }
         return runCatching {
             searchMessages(chatId, messageId + 1L, 5)
                 .messages
