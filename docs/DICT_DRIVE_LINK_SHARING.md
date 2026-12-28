@@ -8,20 +8,18 @@ Dict_Drive can create a second Telegram channel for public sharing. The channel 
 - TDLib creates the channel from the signed-in user's Telegram account and assigns the username. No bot or external backend is involved.
 - The new channel is registered as a separate drive. The user switches to it before uploading files they intend to publish.
 - Uploads go directly to the currently selected drive. Dict_Drive does not move or copy files from the private storage channel into the public channel.
-- For files already stored in the configured public channel, the Share action copies their Telegram public message links (`https://t.me/<username>/<message-id>`) after a public-access confirmation.
-- Encrypted files are rejected by this link-sharing path because recipients do not have the private drive's encryption key.
+- For files already stored in the configured public channel, Share copies a Dict_Drive URI: `dictdrive://share/public?channel=<username>&message=<message-id>`.
+- Android registers this URI scheme. Opening the link routes to the native preview, resolves the public channel username through the signed-in TDLib session, fetches the Telegram message, and builds an in-memory read-only file model. It does not insert a fake file into the user's local database.
+- Encrypted files are rejected by the public-link sharing path because recipients do not have the private drive's encryption key.
+- The receiving preview can stream media or use the normal preview resolver. If a full download is requested, it downloads the Telegram document directly and attaches the resulting local path to the in-memory preview model.
 
 ## Privacy warning
 
 A public channel is not private. Anyone who has the channel link or a message link can view content posted there. The app warns during channel creation and again before copying a public file link.
 
-## Important limitation
+## Link compatibility
 
-The current MVP copies a Telegram public message URL. It opens the Telegram public message, not a Dict_Drive in-app preview. The earlier custom URI proposal,
-
-`dictdrive://share/file?chat=<telegram-chat-id>&message=<telegram-message-id>`
-
-is not implemented as a receiving flow. Android's `MainActivity` still needs URI parsing, and the app needs a dedicated shared-file preview that resolves a `RemoteDocument` without requiring a local `DriveFile` row. Do not present the custom URI as working until that flow is implemented and tested.
+The current share URI is an Android custom scheme. The recipient needs Dict_Drive installed and must be signed in to a Telegram account that can access the public channel. A verified HTTPS App Link and a browser fallback page are not configured yet, so do not describe this as a universal web link. On platforms without the Android receiver, use the public Telegram message URL as a fallback when needed.
 
 ## Constraints
 
@@ -30,6 +28,7 @@ is not implemented as a receiving flow. Android's `MainActivity` still needs URI
 3. Files uploaded while the public share drive is active are published directly to that channel. The user must switch back to the private drive for private uploads.
 4. A public message link only works while the channel and message remain available and public.
 5. Encrypted files must not be shared using ordinary public Telegram links.
+6. The in-app shared preview is read-only; it must not rename, delete, favorite, archive, or otherwise mutate a local file record.
 
 ## Implementation status
 
@@ -37,7 +36,9 @@ is not implemented as a receiving flow. Android's `MainActivity` still needs URI
 - [x] Store public channel ID and username in device preferences.
 - [x] Rediscover owned public share channels by their description marker.
 - [x] Register the public channel as a separate drive without switching away from the private drive.
-- [x] Generate Telegram message links for files already in that public channel.
-- [x] Show public-access warnings and reject encrypted-file link sharing.
-- [ ] Add Dict_Drive custom-link receiving and in-app preview.
+- [x] Generate Dict_Drive custom share URIs for files already in that public channel.
+- [x] Receive Android custom URIs and navigate to an in-app preview.
+- [x] Resolve public channel usernames and fetch the shared Telegram message without a local database row.
+- [x] Guard the shared preview against local-file mutation actions.
+- [ ] Add verified HTTPS App Links and a web fallback page.
 - [ ] Run Android and desktop compile/tests and verify on a real Telegram account.
