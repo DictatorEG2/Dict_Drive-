@@ -122,8 +122,9 @@ class MainActivity : FragmentActivity() {
         pendingShare.offer(shared.map { it.toString() })
         pendingShare.offerText(sharedText)
 
+        val publicShare = publicShareTarget(intent)
         notificationTarget.value = when {
-            publicShareTarget(intent) != null -> publicShareTarget(intent)
+            publicShare != null -> publicShare
             shared.isNotEmpty() -> NotificationTarget(AppNotifications.DESTINATION_FILES)
             !sharedText.isNullOrBlank() -> NotificationTarget(AppNotifications.DESTINATION_NOTE)
             else -> targetOf(intent)
