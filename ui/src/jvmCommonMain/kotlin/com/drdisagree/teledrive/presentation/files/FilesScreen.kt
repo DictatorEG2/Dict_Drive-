@@ -231,6 +231,7 @@ fun FilesScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val clipboardManager = LocalClipboardManager.current
     val coroutineScope = rememberCoroutineScope()
+    val publicLinkCopiedMessage = stringResource(Res.string.files_public_share_link_copied)
     var pendingPublicShareLinks by remember { mutableStateOf<String?>(null) }
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
     val files = viewModel.pagedFiles.collectAsLazyPagingItems()
@@ -1142,9 +1143,7 @@ fun FilesScreen(
                 pendingPublicShareLinks = null
                 clipboardManager.setText(AnnotatedString(links))
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar(
-                        stringResource(Res.string.files_public_share_link_copied)
-                    )
+                    snackbarHostState.showSnackbar(publicLinkCopiedMessage)
                 }
             },
             onDismiss = { pendingPublicShareLinks = null }
