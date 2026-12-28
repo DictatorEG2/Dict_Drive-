@@ -19,7 +19,7 @@ A public channel is not private. Anyone who has the channel link or a message li
 
 ## Link compatibility
 
-The current share URI is an Android custom scheme. The recipient needs Dict_Drive installed and must be signed in to a Telegram account that can access the public channel. A verified HTTPS App Link and a browser fallback page are not configured yet, so do not describe this as a universal web link. On platforms without the Android receiver, use the public Telegram message URL as a fallback when needed.
+The in-app share URI is an Android custom scheme. The recipient needs Dict_Drive installed and must be signed in to a Telegram account that can access the public channel. The copied text also includes a Telegram HTTPS fallback for people without Dict_Drive. A verified HTTPS App Link and a browser fallback page are not configured yet, so do not describe the custom URI as a universal web link.
 
 ## Constraints
 
@@ -36,7 +36,7 @@ The current share URI is an Android custom scheme. The recipient needs Dict_Driv
 - [x] Store public channel ID and username in device preferences.
 - [x] Rediscover owned public share channels by their description marker.
 - [x] Register the public channel as a separate drive without switching away from the private drive.
-- [x] Generate Dict_Drive custom share URIs for files already in that public channel.
+- [x] Generate Dict_Drive custom share URIs plus Telegram HTTPS fallback links for files already in that public channel.
 - [x] Receive Android custom URIs and navigate to an in-app preview.
 - [x] Resolve public channel usernames and fetch the shared Telegram message without a local database row.
 - [x] Guard the shared preview against local-file mutation actions.
