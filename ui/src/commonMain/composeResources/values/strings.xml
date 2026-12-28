@@ -393,6 +393,11 @@
     <string name="files_share_destination_confirm">Save here</string>
     <string name="files_share_destination_title">Save shared files to</string>
     <string name="files_share_needs_local">Download these files before sharing them</string>
+    <string name="files_share_public_encrypted">Encrypted files cannot be shared through a public Telegram channel.</string>
+    <string name="files_share_public_channel_missing">The public share channel is not configured. Reconnect it from Channels.</string>
+    <string name="files_public_share_warning_title">Share a public link?</string>
+    <string name="files_public_share_warning">Anyone who has the public channel link or this message link can view the published file. Continue?</string>
+    <string name="files_public_share_link_copied">Public file link copied</string>
     <string name="files_show_in_file_manager">Show in file manager</string>
     <string name="files_sort">Sort</string>
     <string name="files_sort_ascending">Ascending</string>
