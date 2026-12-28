@@ -137,6 +137,25 @@ internal fun MainScaffold(
 
         if (!graphReady) return@LaunchedEffect
 
+        val publicShare = target.destination.split("|")
+        if (publicShare.size == 3 && publicShare[0] == "PUBLIC_SHARE") {
+            val username = publicShare[1]
+            val messageId = publicShare[2].toLongOrNull()
+            if (username.matches(Regex("[A-Za-z][A-Za-z0-9_]{4,31}")) &&
+                messageId != null && messageId > 0
+            ) {
+                navController.navigate(
+                    Route.Preview(
+                        fileId = "public-share",
+                        remoteChannelUsername = username,
+                        remoteMessageId = messageId
+                    )
+                )
+            }
+            onTargetHandled()
+            return@LaunchedEffect
+        }
+
         val chatId = target.chatId
 
         if (chatId != null && !navController.hasOpenNote() && onOpenDrive(chatId)) {
