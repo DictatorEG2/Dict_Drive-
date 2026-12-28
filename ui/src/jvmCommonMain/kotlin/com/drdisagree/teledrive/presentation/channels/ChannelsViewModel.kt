@@ -82,6 +82,15 @@ class ChannelsViewModel(
         }
     }
 
+    fun createPublicShare(label: String, username: String) =
+        run(UiText.Resource(Res.string.channels_creating_public_share)) {
+            channelRepository.createPublicShareChannel(label, username).also { result ->
+                if (result is AppResult.Success) {
+                    _messages.tryEmit(UiText.Resource(Res.string.channels_public_share_created))
+                }
+            }
+        }
+
     fun switchTo(chatId: Long) =
         run(UiText.Resource(Res.string.channels_opening_drive)) { channelRepository.switchTo(chatId) }
 
