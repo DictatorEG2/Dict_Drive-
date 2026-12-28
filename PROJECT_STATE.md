@@ -25,6 +25,13 @@ Implemented in the current branch:
 - No successful APK build has been produced or verified for this feature.
 - Test with a real Telegram account: channel creation, username availability errors, channel rediscovery, direct uploads to the selected public drive, link hand-off between devices, previewing images/PDFs/documents, and media streaming.
 
+
+## Latest build-enablement pass (2026-12-28)
+- Updated the PR build workflow so the Android debug job runs after the test job succeeds on pull requests; Windows/Linux/macOS packaging remains gated behind the existing `build` label.
+- Hardened Android public-share URI parsing to accept exactly the `/public` path, rejecting extra path segments.
+- Static review confirmed the public-share `DriveFile` construction matches the current model fields, `RemoteDocument` fields, and `FileCategory.fromMimeType` signature; the shared UI Koin module registers `PreviewViewModel` through constructor injection.
+- Build remains blocked from verification: GitHub Actions API currently reports zero workflow runs and zero commit status checks for the latest commit. The workflow file exists in the branch, but the Actions workflow API endpoint returns 404. No APK artifact is available yet.
+
 ## Guardrails
 - Do not add a bot or external backend.
 - Do not copy/move files from the private drive to the public drive.
