@@ -19,6 +19,8 @@ interface ChannelRepository {
 
     suspend fun create(label: String): AppResult<DriveChannel>
 
+    suspend fun createPublicShareChannel(label: String, username: String): AppResult<DriveChannel>
+
     /** [index] false lets onboarding defer indexing to the pass it runs at the end of setup. */
     suspend fun switchTo(chatId: Long, index: Boolean = true): AppResult<Unit>
 
