@@ -97,11 +97,11 @@ class PreviewViewModel(
 
     init {
         viewModelScope.launch {
-            val target = if (
-                !route.remoteChannelUsername.isNullOrBlank() && route.remoteMessageId != null
-            ) {
-                val chatId = telegramClient.resolvePublicChannel(route.remoteChannelUsername)
-                val remote = chatId?.let { telegramClient.getDocument(it, route.remoteMessageId) }
+            val shareUsername = route.remoteChannelUsername
+            val shareMessageId = route.remoteMessageId
+            val target = if (!shareUsername.isNullOrBlank() && shareMessageId != null) {
+                val chatId = telegramClient.resolvePublicChannel(shareUsername)
+                val remote = chatId?.let { telegramClient.getDocument(it, shareMessageId) }
                 remote?.takeIf { it.chatId == chatId }?.let(::toPublicShareFile)?.also {
                     publicShareFile = it
                 }
