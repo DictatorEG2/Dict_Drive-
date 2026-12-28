@@ -61,6 +61,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -75,6 +76,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -188,6 +191,9 @@ import com.drdisagree.teledrive.resources.files_rename_folder
 import com.drdisagree.teledrive.resources.files_search
 import com.drdisagree.teledrive.resources.files_share_destination_confirm
 import com.drdisagree.teledrive.resources.files_share_destination_title
+import com.drdisagree.teledrive.resources.files_public_share_warning_title
+import com.drdisagree.teledrive.resources.files_public_share_warning
+import com.drdisagree.teledrive.resources.files_public_share_link_copied
 import com.drdisagree.teledrive.resources.files_show_in_file_manager
 import com.drdisagree.teledrive.resources.files_sort
 import com.drdisagree.teledrive.resources.info_details
@@ -223,6 +229,9 @@ fun FilesScreen(
     viewModel: FilesViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val clipboardManager = LocalClipboardManager.current
+    val coroutineScope = rememberCoroutineScope()
+    var pendingPublicShareLinks by remember { mutableStateOf<String?>(null) }
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
     val files = viewModel.pagedFiles.collectAsLazyPagingItems()
     val infoTarget by viewModel.infoTarget.collectAsStateWithLifecycle()
@@ -1116,6 +1125,30 @@ fun FilesScreen(
         viewModel.editRequests.collect { request ->
             onEditNote(request.fileId, request.title)
         }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.shareLinkRequests.collect { links ->
+            pendingPublicShareLinks = links
+        }
+    }
+
+    pendingPublicShareLinks?.let { links ->
+        ConfirmDialog(
+            title = stringResource(Res.string.files_public_share_warning_title),
+            message = stringResource(Res.string.files_public_share_warning),
+            confirmLabel = stringResource(Res.string.common_share),
+            onConfirm = {
+                pendingPublicShareLinks = null
+                clipboardManager.setText(AnnotatedString(links))
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        stringResource(Res.string.files_public_share_link_copied)
+                    )
+                }
+            },
+            onDismiss = { pendingPublicShareLinks = null }
+        )
     }
 
     val fileSharer = LocalFileSharer.current
