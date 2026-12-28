@@ -142,6 +142,9 @@ class FilesViewModel(
     private val _shareRequests = MutableSharedFlow<ShareRequest>(extraBufferCapacity = 2)
     val shareRequests = _shareRequests.asSharedFlow()
 
+    private val _shareLinkRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val shareLinkRequests = _shareLinkRequests.asSharedFlow()
+
     private val _infoTarget = MutableStateFlow<FileInfoTarget?>(null)
     val infoTarget: StateFlow<FileInfoTarget?> = _infoTarget.asStateFlow()
 
@@ -977,6 +980,28 @@ class FilesViewModel(
 
             if (files.isEmpty()) {
                 _messages.tryEmit(UiText.Resource(Res.string.files_nothing_here_yet))
+                return@launch
+            }
+
+            val preferences = settingsRepository.preferences.first()
+            val publicChatId = preferences.publicShareChatId
+            val publicUsername = preferences.publicShareUsername
+            if (publicChatId != null && files.all {
+                    it.chatId == publicChatId && it.messageId != null
+                }
+            ) {
+                if (files.any { it.isEncrypted }) {
+                    _messages.tryEmit(UiText.Resource(Res.string.files_share_public_encrypted))
+                    return@launch
+                }
+                if (publicUsername.isNullOrBlank()) {
+                    _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                    return@launch
+                }
+                val links = files.map { file ->
+                    "https://t.me/$publicUsername/${file.messageId}"
+                }
+                _shareLinkRequests.tryEmit(links.joinToString("\n"))
                 return@launch
             }
 
