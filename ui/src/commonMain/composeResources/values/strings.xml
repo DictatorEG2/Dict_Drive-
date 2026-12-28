@@ -662,6 +662,7 @@
     <string name="channels_looking_for_drives">Looking for drives</string>
     <string name="channels_new_drive">New drive</string>
     <string name="channels_public_share_title">Create public share channel</string>
+    <string name="channels_public_badge">PUBLIC</string>
     <string name="channels_public_username">Public channel username</string>
     <string name="channels_public_warning">This channel is public. Anyone who has its channel or message link can view files posted there. Files uploaded while this drive is active are published directly to this public channel.</string>
     <string name="channels_public_create">Create public channel</string>
@@ -714,7 +715,7 @@
     <string name="settings_rebuild_index_telegram">Rebuild index from Telegram</string>
     <string name="settings_removes_session_stored_api">Removes the session and stored API credentials</string>
     <string name="settings_restores_file_list">Restores the file list from your storage channel</string>
-    <string name="settings_shown_channels_private_owned">Shown channels are private, owned by you, and named Dict_Drive.</string>
+    <string name="settings_shown_channels_private_owned">Your drives are owned by you; a separate public share drive may also appear.</string>
     <string name="settings_state_connected">Connected</string>
     <string name="settings_state_connecting">Connecting</string>
     <string name="settings_state_syncing">Syncing</string>
