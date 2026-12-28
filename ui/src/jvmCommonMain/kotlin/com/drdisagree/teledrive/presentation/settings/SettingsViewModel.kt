@@ -500,6 +500,8 @@ class SettingsViewModel(
                                 it.copy(
                                     onboardingComplete = false,
                                     storageChatId = null,
+                                    publicShareChatId = null,
+                                    publicShareUsername = null,
                                     backupFolders = emptySet()
                                 )
                             }
