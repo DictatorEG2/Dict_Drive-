@@ -26,7 +26,7 @@ interface TelegramClient {
     suspend fun createPublicShareChannel(label: String, username: String): StorageChannel
 
     /** Resolves a public Telegram username to a chat id without joining the channel. */
-    suspend fun resolvePublicChannel(username: String): Long?
+    suspend fun resolvePublicChannel(username: String): Long? = null
 
     /** Replaces a message's document in place, keeping its id and manifest. */
     suspend fun editDocument(
