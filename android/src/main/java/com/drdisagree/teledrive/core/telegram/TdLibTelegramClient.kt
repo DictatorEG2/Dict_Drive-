@@ -602,6 +602,15 @@ class TdLibTelegramClient(
         )
     }
 
+    override suspend fun resolvePublicChannel(username: String): Long? {
+        awaitAuthorized()
+        val normalizedUsername = username.trim().removePrefix("@")
+        if (!normalizedUsername.matches(Regex("[A-Za-z][A-Za-z0-9_]{4,31}"))) return null
+        return runCatching {
+            send<TdApi.Chat>(TdApi.SearchPublicChat(normalizedUsername)).id
+        }.getOrNull()
+    }
+
     override suspend fun editDocument(
         chatId: Long,
         messageId: Long,
