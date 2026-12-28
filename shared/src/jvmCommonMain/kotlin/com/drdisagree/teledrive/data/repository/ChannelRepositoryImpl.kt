@@ -111,7 +111,21 @@ class ChannelRepositoryImpl(
                 }
             }
 
-        AppResult.Success(channelDao.all().map { it.toDomain(activeId) })
+        val refreshedPreferences = settingsRepository.preferences.first()
+        val refreshedLockedCounts = syncRepository.lockedFileCounts.first()
+        AppResult.Success(
+            channelDao.all().map { channel ->
+                channel.toDomain(
+                    activeId,
+                    refreshedLockedCounts[channel.chatId] ?: 0
+                ).copy(
+                    isPublicShare = channel.chatId == refreshedPreferences.publicShareChatId,
+                    publicUsername = refreshedPreferences.publicShareUsername.takeIf {
+                        channel.chatId == refreshedPreferences.publicShareChatId
+                    }
+                )
+            }
+        )
     }
 
     /**
