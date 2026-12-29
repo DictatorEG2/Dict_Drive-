@@ -582,12 +582,9 @@ class DesktopTelegramClient(
         val supergroupId = (chat.type as? TdApi.ChatTypeSupergroup)?.supergroupId
             ?: throw TelegramException(500, "Created channel has an unexpected chat type")
 
-        try {
-            send<TdApi.Ok>(TdApi.SetSupergroupUsername(supergroupId, normalizedUsername))
-        } catch (error: Throwable) {
-            runCatching { send<TdApi.Ok>(TdApi.DeleteSupergroup(supergroupId)) }
-            throw error
-        }
+        // TDLight's bundled TDLib API does not expose DeleteSupergroup.
+        // If username assignment fails, propagate the error without calling an unsupported API.
+        send<TdApi.Ok>(TdApi.SetSupergroupUsername(supergroupId, normalizedUsername))
 
         SafeLog.d(TAG, "Created a public share channel")
         return StorageChannel(
