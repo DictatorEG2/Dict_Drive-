@@ -12,6 +12,7 @@ Dict_Drive can create a second Telegram channel for public sharing. The channel 
 - Android registers this URI scheme. Opening the link routes to the native preview, resolves the public channel username through the signed-in TDLib session, fetches the Telegram message, and builds an in-memory read-only file model. It does not insert a fake file into the user's local database.
 - Encrypted files are rejected by the public-link sharing path because recipients do not have the private drive's encryption key.
 - A selection that mixes public-channel files with files from another channel, or contains a public-channel file without a Telegram message ID, is rejected rather than silently falling back to a local-file share.
+- Opening a public file resolves the exact channel/message and uses an in-memory, read-only model. Explicit downloads are copied into Dict_Drive's managed preview cache instead of retaining TDLib's temporary file path; normal preview rendering then handles PDFs, images, text and media using the app-managed copy.
 - Local-file sharing is all-or-nothing: every selected file must have a readable local file before the share request is emitted. The app never silently shares only the locally available subset.
 - The receiving preview can stream media or use the normal preview resolver. If a full download is requested, it downloads the Telegram document directly and attaches the resulting local path to the in-memory preview model.
 
