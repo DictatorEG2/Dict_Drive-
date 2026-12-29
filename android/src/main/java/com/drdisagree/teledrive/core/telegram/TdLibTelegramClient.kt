@@ -588,7 +588,7 @@ class TdLibTelegramClient(
         try {
             send<TdApi.Ok>(TdApi.SetSupergroupUsername(supergroupId, normalizedUsername))
         } catch (error: Throwable) {
-            runCatching { send<TdApi.Ok>(TdApi.DeleteChat(chat.id)) }
+            runCatching { send<TdApi.Ok>(TdApi.DeleteSupergroup(supergroupId)) }
             throw error
         }
 
