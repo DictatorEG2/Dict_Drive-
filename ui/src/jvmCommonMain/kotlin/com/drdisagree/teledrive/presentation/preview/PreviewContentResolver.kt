@@ -62,6 +62,12 @@ class PreviewContentResolver(
 
     fun cachedPathOf(fileId: String): String? = cachedPaths[fileId]?.takeIf { File(it).isFile }
 
+    /** Downloads a public shared file into Dict_Drive's managed preview cache. */
+    suspend fun fetchPublicShare(
+        file: DriveFile,
+        onProgress: suspend (Long, Long) -> Unit = { _, _ -> }
+    ): File? = fetchToCache(file, onProgress)
+
     fun resolve(file: DriveFile): Flow<PreviewContent> = flow {
         emit(PreviewContent.Loading)
 
