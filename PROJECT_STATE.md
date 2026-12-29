@@ -20,7 +20,8 @@ Implemented in the current branch:
 
 ## Public share channel uniqueness
 - The app now exposes the create-public-share action only while no public share channel is registered.
-- The repository also rejects a second public share channel creation while the registered channel still exists, preventing the single saved channel reference from being overwritten.
+- The repository rejects a second public share channel creation whenever a saved public-channel reference exists, even if its local database row is missing.
+- If assigning the requested username fails after channel creation, Android and desktop now call TDLib `DeleteSupergroup` to remove the newly created channel and release its username, rather than merely removing a local chat entry.
 
 ## Known limitations / not yet verified
 - The custom URI currently requires Android and Dict_Drive installed, plus a signed-in Telegram session that can access the public channel.
