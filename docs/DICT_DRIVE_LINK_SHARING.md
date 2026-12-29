@@ -4,7 +4,7 @@
 
 Dict_Drive can create a second Telegram channel for public sharing. The channel is separate from the private storage drive and is marked with `#dictdrive-public-share` so the app can rediscover it after a local index rebuild.
 
-- The user chooses a channel title and public Telegram username.
+- The user chooses a channel title and public Telegram username. If Telegram rejects the username after creating the channel, the app deletes that newly created supergroup/channel through TDLib instead of leaving an orphaned public channel.
 - TDLib creates the channel from the signed-in user's Telegram account and assigns the username. No bot or external backend is involved.
 - The new channel is registered as a separate drive. The user switches to it before uploading files they intend to publish.
 - Uploads go directly to the currently selected drive. Dict_Drive does not move or copy files from the private storage channel into the public channel.
