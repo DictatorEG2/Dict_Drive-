@@ -19,6 +19,7 @@ Implemented in the current branch:
 - Confirm public access before copying links; reject encrypted files and guard local mutation actions for shared previews.
 - Reject mixed public/private selections and public-channel entries without message IDs instead of silently falling back to local sharing.
 - Require every selected local file to exist and be readable before emitting a local share request; partial local shares are rejected.
+- Public-share downloads now pass through the preview resolver's managed cache path. The in-memory preview model keeps a stable app-cache path rather than a transient TDLib download path, and its synthetic ID uses filesystem-safe separators.
 
 ## Public share channel uniqueness
 - The app now exposes the create-public-share action only while no public share channel is registered.
