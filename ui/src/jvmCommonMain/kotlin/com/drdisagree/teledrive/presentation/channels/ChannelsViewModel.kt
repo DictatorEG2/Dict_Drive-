@@ -8,6 +8,8 @@ import com.drdisagree.teledrive.domain.repository.BackupRepository
 import com.drdisagree.teledrive.domain.repository.ChannelRepository
 import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.toUiText
+import com.drdisagree.teledrive.resources.channels_creating_public_share
+import com.drdisagree.teledrive.resources.channels_public_share_created
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_drive_recreated
 import com.drdisagree.teledrive.resources.channels_creating_drive
