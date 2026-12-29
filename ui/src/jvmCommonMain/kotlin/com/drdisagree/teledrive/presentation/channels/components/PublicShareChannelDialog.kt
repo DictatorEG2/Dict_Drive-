@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.presentation.components.FocusRingHost
 import com.drdisagree.teledrive.presentation.components.dpadExit
+import com.drdisagree.teledrive.resources.channels_public_share_title
+import com.drdisagree.teledrive.resources.channels_public_create
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.channels_drive_name
 import com.drdisagree.teledrive.resources.channels_public_username
