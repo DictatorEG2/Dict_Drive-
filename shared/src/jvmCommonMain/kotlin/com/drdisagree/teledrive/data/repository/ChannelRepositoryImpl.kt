@@ -216,8 +216,7 @@ class ChannelRepositoryImpl(
         username: String
     ): AppResult<DriveChannel> = runTelegram {
         val preferences = settingsRepository.preferences.first()
-        val existingPublicId = preferences.publicShareChatId
-        if (existingPublicId != null && channelDao.byId(existingPublicId) != null) {
+        if (preferences.publicShareChatId != null) {
             return@runTelegram AppResult.Failure(
                 AppError.TelegramError(409, "A public sharing channel is already configured")
             )
