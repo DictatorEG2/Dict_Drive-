@@ -18,6 +18,10 @@ Implemented in the current branch:
 - The shared preview supports the normal content resolver, streaming path, and direct Telegram document download.
 - Confirm public access before copying links; reject encrypted files and guard local mutation actions for shared previews.
 
+## Public share channel uniqueness
+- The app now exposes the create-public-share action only while no public share channel is registered.
+- The repository also rejects a second public share channel creation while the registered channel still exists, preventing the single saved channel reference from being overwritten.
+
 ## Known limitations / not yet verified
 - The custom URI currently requires Android and Dict_Drive installed, plus a signed-in Telegram session that can access the public channel.
 - Verified HTTPS App Links and a browser fallback are not configured.
