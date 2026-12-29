@@ -200,12 +200,17 @@ fun ChannelsScreen(
                 actions = {
                     GlassToolbarItem {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconTooltip(label = stringResource(Res.string.channels_public_share_title)) {
-                                IconButton(onClick = { showCreatePublic = true }) {
-                                    Icon(
-                                        Icons.Filled.Share,
-                                        contentDescription = stringResource(Res.string.channels_public_share_title)
-                                    )
+                            if (channels.none { it.isPublicShare }) {
+                                IconTooltip(label = stringResource(Res.string.channels_public_share_title)) {
+                                    IconButton(
+                                        onClick = { showCreatePublic = true },
+                                        enabled = working == null
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Share,
+                                            contentDescription = stringResource(Res.string.channels_public_share_title)
+                                        )
+                                    }
                                 }
                             }
                             IconTooltip(label = stringResource(Res.string.channels_look_drives)) {
