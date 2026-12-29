@@ -52,3 +52,7 @@ Implemented in the current branch:
 - The in-memory public preview is updated to the app-managed cache path, so later PDF/image/text/media preview resolution does not depend on a transient TDLib cache path.
 - Synthetic public-share IDs now use hyphens rather than colon separators to avoid invalid filename characters on desktop filesystems.
 - Static review confirms the resolver's normal local preview dispatch handles the managed copy. No Android/Desktop compile, automated test, real Telegram account hand-off, or device playback/PDF test has run; no APK is available.
+
+### Public-share target validation (2026-12-29)
+- Android and desktop now reject public usernames that resolve to Telegram users or bots; the resolved TDLib chat must be a supergroup channel before a shared message can be fetched.
+- This is a static source change only; it has not been compiled or tested against a live Telegram account.
