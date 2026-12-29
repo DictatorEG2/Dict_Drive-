@@ -2,10 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [master]
+    branches: [master, feature/dict-drive-branding]
     paths-ignore:
       - "**.md"
-      - "**.yml"
       - LICENSE
       - .github/screenshots/**
       - website/**
