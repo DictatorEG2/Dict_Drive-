@@ -986,10 +986,12 @@ class FilesViewModel(
             val preferences = settingsRepository.preferences.first()
             val publicChatId = preferences.publicShareChatId
             val publicUsername = preferences.publicShareUsername
-            if (publicChatId != null && files.all {
-                    it.chatId == publicChatId && it.messageId != null
+            val containsPublicShareFile = publicChatId != null && files.any { it.chatId == publicChatId }
+            if (containsPublicShareFile) {
+                if (files.any { it.chatId != publicChatId || it.messageId == null }) {
+                    _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
+                    return@launch
                 }
-            ) {
                 if (files.any { it.isEncrypted }) {
                     _messages.tryEmit(UiText.Resource(Res.string.files_share_public_encrypted))
                     return@launch
@@ -1029,17 +1031,18 @@ class FilesViewModel(
                 return@launch
             }
 
-            val paths = files.mapNotNull { it.localPath }
-            if (paths.isEmpty()) {
+            val paths = files.mapNotNull { file ->
+                file.localPath?.takeIf { path ->
+                    java.io.File(path).isFile && java.io.File(path).canRead()
+                }
+            }
+            if (paths.size != files.size) {
                 _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
                 return@launch
             }
 
             val mimeType = files.map { it.mimeType }.distinct().singleOrNull() ?: "*/*"
             _shareRequests.tryEmit(ShareRequest(paths, mimeType))
-            if (paths.size < files.size) {
-                _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
-            }
         }
     }
 
