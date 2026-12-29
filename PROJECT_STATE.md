@@ -17,6 +17,8 @@ Implemented in the current branch:
 - The preview resolves the public username through TDLib, fetches the message, and creates an in-memory read-only `DriveFile` model; it does not create a fake database row.
 - The shared preview supports the normal content resolver, streaming path, and direct Telegram document download.
 - Confirm public access before copying links; reject encrypted files and guard local mutation actions for shared previews.
+- Reject mixed public/private selections and public-channel entries without message IDs instead of silently falling back to local sharing.
+- Require every selected local file to exist and be readable before emitting a local share request; partial local shares are rejected.
 
 ## Public share channel uniqueness
 - The app now exposes the create-public-share action only while no public share channel is registered.
