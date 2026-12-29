@@ -61,6 +61,7 @@ import com.drdisagree.teledrive.resources.files_removed_local_copies
 import com.drdisagree.teledrive.resources.files_root_name
 import com.drdisagree.teledrive.resources.files_nothing_here_yet
 import com.drdisagree.teledrive.resources.files_share_needs_local
+import com.drdisagree.teledrive.resources.files_share_public_mixed_selection
 import com.drdisagree.teledrive.resources.files_sync_result
 import com.drdisagree.teledrive.resources.message_folder_deleted
 import com.drdisagree.teledrive.resources.message_folder_merged
@@ -989,7 +990,7 @@ class FilesViewModel(
             val containsPublicShareFile = publicChatId != null && files.any { it.chatId == publicChatId }
             if (containsPublicShareFile) {
                 if (files.any { it.chatId != publicChatId || it.messageId == null }) {
-                    _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
+                    _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
                     return@launch
                 }
                 if (files.any { it.isEncrypted }) {
