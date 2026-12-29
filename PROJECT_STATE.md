@@ -46,3 +46,9 @@ Implemented in the current branch:
 - Keep the private storage channel and its data intact.
 - Keep the public-channel privacy warning visible.
 - Do not claim build/test success without actual CI or local results.
+
+### Public-share preview cache pass (2026-12-29)
+- Explicit downloads of public-channel files now use `PreviewContentResolver.fetchPublicShare`, which copies the Telegram download into Dict_Drive's managed preview cache and registers it as a preview cache entry.
+- The in-memory public preview is updated to the app-managed cache path, so later PDF/image/text/media preview resolution does not depend on a transient TDLib cache path.
+- Synthetic public-share IDs now use hyphens rather than colon separators to avoid invalid filename characters on desktop filesystems.
+- Static review confirms the resolver's normal local preview dispatch handles the managed copy. No Android/Desktop compile, automated test, real Telegram account hand-off, or device playback/PDF test has run; no APK is available.
