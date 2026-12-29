@@ -11,7 +11,6 @@ import com.drdisagree.teledrive.core.media.LocalStreamServer
 import com.drdisagree.teledrive.core.media.MediaSourceFactory
 import com.drdisagree.teledrive.core.telegram.RemoteDocument
 import com.drdisagree.teledrive.core.telegram.TelegramClient
-import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.domain.model.BackupState
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
@@ -170,7 +169,7 @@ class PreviewViewModel(
     private fun toPublicShareFile(remote: RemoteDocument): DriveFile {
         val timestamp = remote.dateSeconds.toLong() * 1_000L
         return DriveFile(
-            id = "public-share:${remote.chatId}:${remote.messageId}",
+            id = "public-share-${remote.chatId}-${remote.messageId}",
             folderId = null,
             name = remote.fileName.ifBlank { "Shared file" },
             sizeBytes = remote.sizeBytes,
@@ -349,20 +348,21 @@ class PreviewViewModel(
 
     fun download(file: DriveFile) {
         if (publicShareFile?.id == file.id) {
-            val remoteFileId = file.remoteFileId ?: return
+            if (file.remoteFileId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.preview_fetch_failed))
+                return
+            }
             viewModelScope.launch {
                 runCatching {
-                    telegramClient.downloadDocument(remoteFileId).collect { event ->
-                        if (event is TelegramDownloadEvent.Completed && File(event.localPath).isFile) {
-                            val updated = file.copy(localPath = event.localPath)
-                            publicShareFile = updated
-                            contentCache.remove(file.id)
-                            _uiState.update { state ->
-                                state.copy(files = state.files.map {
-                                    if (it.id == file.id) updated else it
-                                })
-                            }
-                        }
+                    val cached = contentResolver.fetchPublicShare(file)
+                        ?: error("Telegram did not produce a readable cached file")
+                    val updated = file.copy(localPath = cached.absolutePath)
+                    publicShareFile = updated
+                    contentCache.remove(file.id)
+                    _uiState.update { state ->
+                        state.copy(files = state.files.map {
+                            if (it.id == file.id) updated else it
+                        })
                     }
                 }.onFailure {
                     _messages.tryEmit(UiText.Resource(Res.string.preview_fetch_failed))
