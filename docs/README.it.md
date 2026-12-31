@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="TeleDrive icon">
+<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="Dict_Drive icon">
 
-# TeleDrive
+# Dict_Drive
 
 Esegui il backup e sfoglia i tuoi file usando un canale Telegram privato come archivio.
 
@@ -14,11 +14,10 @@ Esegui il backup e sfoglia i tuoi file usando un canale Telegram privato come ar
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-111111?style=for-the-badge&logo=apple&logoColor=white)](#requisiti)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose%20Multiplatform-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
-[![Release](https://img.shields.io/github/v/release/Mahmud0808/TeleDrive?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Mahmud0808/TeleDrive/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Mahmud0808/TeleDrive/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Mahmud0808/TeleDrive/releases)
+[![Release](https://img.shields.io/github/v/release/DictatorEG2/Dict_Drive-?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/DictatorEG2/Dict_Drive-/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/DictatorEG2/Dict_Drive-/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/DictatorEG2/Dict_Drive-/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-6750A4?style=for-the-badge&logo=apache&logoColor=white)](../LICENSE)
 <br><br>
-<a href="https://www.buymeacoffee.com/DrDisagree"><img src="https://raw.githubusercontent.com/Mahmud0808/ColorBlendr/master/.github/resources/bmc-button.png" width="30%" alt="Buy me a coffee" /></a>
 </div>
 
 ---
@@ -36,8 +35,8 @@ Esegui il backup e sfoglia i tuoi file usando un canale Telegram privato come ar
 
 ## Informazioni
 
-TeleDrive salva i tuoi file in un canale Telegram privato sul tuo account.
-Non esiste un server TeleDrive e non devi creare alcun account con noi. L'app
+Dict_Drive salva i tuoi file in un canale Telegram privato sul tuo account.
+Non esiste un server Dict_Drive e non devi creare alcun account con noi. L'app
 mantiene un indice locale, così sfogliare e cercare restano veloci e funzionano
 anche offline.
 
@@ -70,11 +69,11 @@ stesso drive.
 
 ### Windows
 
-Scarica `TeleDrive-<version>.msi` / `TeleDrive-<version>.exe` dalla [pagina delle release](../../../releases) ed
+Scarica `Dict_Drive-<version>.msi` / `Dict_Drive-<version>.exe` dalla [pagina delle release](../../../releases) ed
 eseguilo. Si installa per utente senza richiedere i permessi di amministratore,
 aggiunge collegamenti al menu Start e sul desktop e si disinstalla da
 Impostazioni di Windows. La tua sessione e le impostazioni si trovano in
-`%APPDATA%\TeleDrive` e sopravvivono alle reinstallazioni.
+`%APPDATA%\Dict_Drive` e sopravvivono alle reinstallazioni.
 
 ### Linux (x86_64)
 
@@ -83,9 +82,9 @@ non devi installare nient'altro.
 
 **AppImage** (la maggior parte delle distro dal 2022 in poi)
 
-1. Scarica `TeleDrive-<version>-x86_64.AppImage`.
+1. Scarica `Dict_Drive-<version>-x86_64.AppImage`.
 2. Rendilo eseguibile: clic destro → **Proprietà** → **Consenti l'esecuzione del
-   file come programma**, oppure `chmod +x TeleDrive-<version>-x86_64.AppImage`.
+   file come programma**, oppure `chmod +x Dict_Drive-<version>-x86_64.AppImage`.
 3. Fai doppio clic.
 
 **.deb** (Ubuntu 24.04, Debian 13 o successivi)
@@ -100,15 +99,15 @@ sudo apt install ./teledrive_<version>_amd64.deb
 sudo dnf install ./teledrive-<version>.x86_64.rpm
 ```
 
-Poi apri TeleDrive dal menu delle applicazioni.
+Poi apri Dict_Drive dal menu delle applicazioni.
 
-La tua sessione e le impostazioni si trovano in `~/.local/share/TeleDrive`.
+La tua sessione e le impostazioni si trovano in `~/.local/share/Dict_Drive`.
 
 ### macOS (Apple Silicon)
 
-Scarica `TeleDrive-<version>.dmg` dalla [pagina delle release](../../../releases),
-aprilo e trascina TeleDrive in Applicazioni. La build è solo per Apple Silicon,
-perché la libreria nativa di Telegram usata da TeleDrive non ha una build per i
+Scarica `Dict_Drive-<version>.dmg` dalla [pagina delle release](../../../releases),
+aprilo e trascina Dict_Drive in Applicazioni. La build è solo per Apple Silicon,
+perché la libreria nativa di Telegram usata da Dict_Drive non ha una build per i
 Mac Intel.
 
 L'app non è firmata con un Apple Developer ID, quindi Gatekeeper la blocca al
@@ -116,10 +115,10 @@ primo avvio. Rimuovi una volta il flag di quarantena e da quel momento si apre
 normalmente:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/TeleDrive.app
+xattr -dr com.apple.quarantine /Applications/Dict_Drive.app
 ```
 
-La tua sessione e le impostazioni si trovano in `~/Library/Application Support/TeleDrive`.
+La tua sessione e le impostazioni si trovano in `~/Library/Application Support/Dict_Drive`.
 
 L'anteprima dei contenuti multimediali funziona subito. Come la build per
 Windows, l'app include la propria copia di libVLC, quindi non devi installare
@@ -135,11 +134,11 @@ divise per architettura della CPU, quindi scegli quella adatta al tuo dispositiv
 
 | APK | Usalo quando |
 | --- | --- |
-| `TeleDrive-<version>-arm64-v8a-release.apk` | Quasi tutti i telefoni degli ultimi anni |
-| `TeleDrive-<version>-armeabi-v7a-release.apk` | Dispositivi a 32 bit più vecchi |
-| `TeleDrive-<version>-x86_64-release.apk` | Emulatori a 64 bit e Chromebook x86 |
-| `TeleDrive-<version>-x86-release.apk` | x86 a 32 bit, raro al di fuori dei vecchi emulatori |
-| `TeleDrive-<version>-universal-release.apk` | Non sei sicuro, o fai sideload in un contesto insolito |
+| `Dict_Drive-<version>-arm64-v8a-release.apk` | Quasi tutti i telefoni degli ultimi anni |
+| `Dict_Drive-<version>-armeabi-v7a-release.apk` | Dispositivi a 32 bit più vecchi |
+| `Dict_Drive-<version>-x86_64-release.apk` | Emulatori a 64 bit e Chromebook x86 |
+| `Dict_Drive-<version>-x86-release.apk` | x86 a 32 bit, raro al di fuori dei vecchi emulatori |
+| `Dict_Drive-<version>-universal-release.apk` | Non sei sicuro, o fai sideload in un contesto insolito |
 
 Quello universale contiene tutte le architetture insieme, quindi preferisci una
 build specifica a meno che ti serva la soluzione di ripiego. Gran parte di quelle
@@ -156,7 +155,7 @@ dimensioni è TDLib, la libreria ufficiale di Telegram su cui si basa l'app.
 Per ottenere le credenziali: accedi a [my.telegram.org](https://my.telegram.org),
 apri *API development tools* e inserisci il nome di un'app e un nome breve.
 Qualsiasi nome sensato va bene, e la piattaforma e la descrizione non contano. La
-pagina mostra poi un **api_id** e un **api_hash**, che sono ciò che TeleDrive
+pagina mostra poi un **api_id** e un **api_hash**, che sono ciò che Dict_Drive
 chiede al primo avvio.
 
 Inserisci l'API ID e l'hash al momento dell'uso e vengono archiviati crittografati
@@ -168,8 +167,8 @@ qualcun altro non può riguardarti.
 ## Per iniziare
 
 ```bash
-git clone https://github.com/Mahmud0808/TeleDrive.git
-cd TeleDrive
+git clone https://github.com/DictatorEG2/Dict_Drive-.git
+cd Dict_Drive
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
@@ -215,7 +214,7 @@ libVLC non è incluso su Linux, viene invece installato come dipendenza del
 pacchetto.
 
 `packageAppImage` produce
-`desktop/build/appimage/TeleDrive-<version>-x86_64.AppImage` dalla stessa
+`desktop/build/appimage/Dict_Drive-<version>-x86_64.AppImage` dalla stessa
 cartella dell'app e include il libVLC installato sulla macchina di build insieme
 alle librerie necessarie ai suoi plugin. Esegue
 [`desktop/packaging/linux/build-appimage.sh`](../desktop/packaging/linux/build-appimage.sh),
@@ -231,13 +230,13 @@ build di release usano Ubuntu 22.04.
 ## Importare file esistenti
 
 Hai già dei file in un canale, in un gruppo o nei Messaggi salvati? Inoltrali nel
-drive creato da TeleDrive e compariranno nell'app dopo la sincronizzazione
+drive creato da Dict_Drive e compariranno nell'app dopo la sincronizzazione
 successiva. L'inoltro avviene sui server di Telegram, quindi non viene scaricato
 né caricato di nuovo nulla, e i file di qualsiasi dimensione arrivano in pochi
 secondi.
 
-Seleziona i messaggi nell'app Telegram, inoltrali al tuo canale TeleDrive, poi
-scorri verso il basso per aggiornare in TeleDrive.
+Seleziona i messaggi nell'app Telegram, inoltrali al tuo canale Dict_Drive, poi
+scorri verso il basso per aggiornare in Dict_Drive.
 
 Cosa aspettarsi dai file inoltrati:
 
@@ -245,7 +244,7 @@ Cosa aspettarsi dai file inoltrati:
   inviati nel modo normale sono stati compressi da Telegram in un messaggio
   multimediale, e questi vengono saltati. Inoltra invece la versione originale
   del file.
-- **Le didascalie vengono sostituite.** TeleDrive salva nome, cartella e
+- **Le didascalie vengono sostituite.** Dict_Drive salva nome, cartella e
   contrassegni di ogni file nella didascalia, quindi la prima rinomina, il primo
   spostamento o la prima eliminazione nel cestino sovrascrive qualunque testo
   contenesse il messaggio.
@@ -301,7 +300,7 @@ non scrivere la passphrase nel suggerimento.
 
 - Un file che supera il limite di Telegram per singolo file viene archiviato come
   più messaggi, quindi aprirlo nell'app Telegram mostra le parti anziché il file
-  intero. Solo TeleDrive lo ricompone.
+  intero. Solo Dict_Drive lo ricompone.
 - Lo streaming autentica i frame che riproduce, non l'intero file. Il download
   verifica tutto, quindi usalo quando l'integrità conta più di una partenza
   rapida.
@@ -337,5 +336,5 @@ TDLib è BSL-1.0. Il wrapper Android precompilato (`tdlibx/td`) è Apache-2.0.
 ---
 
 <div align="center">
-<sub>TeleDrive è un progetto indipendente, non affiliato a Telegram né approvato da Telegram.</sub>
+<sub>Dict_Drive è un progetto indipendente, non affiliato a Telegram né approvato da Telegram.</sub>
 </div>
