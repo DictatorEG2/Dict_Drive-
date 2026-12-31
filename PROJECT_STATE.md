@@ -19,10 +19,11 @@ The user approved a Dict_Drive-owned HTTPS share URL backed by Firebase Hosting 
 ### Current implementation status
 - [x] Firebase Hosting route scaffold for `/s/<token>`.
 - [x] Firestore security-rule scaffold.
-- [ ] Firebase project/configuration supplied by user.
+- [x] Firebase project/configuration supplied by user (project `dictdrive`, Hosting site `dictdrive-cfa73`, Firestore `europe-southwest1`, Anonymous Auth enabled, Android and Web app registrations supplied).
 - [ ] Android Firebase Auth and Firestore integration.
 - [ ] HTTPS link creation and in-app token resolution.
 - [x] Fallback page now converts a validated Firestore share record into the existing app's `dictdrive://share/public` launch URI; the copied URL remains HTTPS.
+- [x] Replaced the fallback's broken `/releases/latest` destination with the valid Releases page; the GitHub API currently reports no published latest release, so a downloadable APK is not yet available there.
 - [ ] Verified Android App Links association using the real signing-certificate SHA-256 fingerprint.
 - [ ] Hosting deployment and end-to-end cross-device verification.
 
@@ -58,3 +59,4 @@ The branch currently contains a separate public Telegram channel feature:
 - Android build workflow was adjusted to handle an absent release keystore without attempting to decode an empty secret.
 - A previous Android Actions build completed successfully, but that does not verify the HTTPS sharing feature.
 - No end-to-end Firebase or real Telegram cross-device test has been performed for HTTPS sharing.
+- The Android APK workflow run associated with the share-page change was cancelled; no artifact was produced by that run.
