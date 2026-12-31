@@ -3,56 +3,45 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /shares/{shareId} {
-      function validShare() {
-        return request.resource.data.keys().hasOnly([
+      function validShare(data) {
+        return data.keys().hasAll([
             'name',
             'mimeType',
             'sizeBytes',
             'telegramUsername',
             'messageId',
-            'createdAt',
-            'expiresAt',
-            'maxUses',
-            'useCount',
-            'disabled'
+            'createdAt'
           ])
-          && request.resource.data.name is string
-          && request.resource.data.name.size() > 0
-          && request.resource.data.name.size() <= 240
-          && request.resource.data.mimeType is string
-          && request.resource.data.mimeType.size() <= 160
-          && request.resource.data.sizeBytes is int
-          && request.resource.data.sizeBytes >= 0
-          && request.resource.data.telegramUsername is string
-          && request.resource.data.telegramUsername.matches('^[A-Za-z][A-Za-z0-9_]{4,31}$')
-          && request.resource.data.messageId is int
-          && request.resource.data.messageId > 0
-          && request.resource.data.createdAt == request.time
-          && (!('expiresAt' in request.resource.data)
-              || request.resource.data.expiresAt is timestamp)
-          && request.resource.data.maxUses is int
-          && request.resource.data.maxUses >= 0
-          && request.resource.data.maxUses <= 100000
-          && request.resource.data.useCount == 0
-          && request.resource.data.disabled == false;
+          && data.keys().hasOnly([
+            'name',
+            'mimeType',
+            'sizeBytes',
+            'telegramUsername',
+            'messageId',
+            'createdAt'
+          ])
+          && data.name is string
+          && data.name.size() > 0
+          && data.name.size() <= 240
+          && data.mimeType is string
+          && data.mimeType.size() <= 160
+          && data.sizeBytes is int
+          && data.sizeBytes >= 0
+          && data.telegramUsername is string
+          && data.telegramUsername.matches('^[A-Za-z][A-Za-z0-9_]{4,31}$')
+          && data.messageId is int
+          && data.messageId > 0
+          && data.createdAt is timestamp;
       }
 
-      function isAvailable() {
-        return resource.data.disabled == false
-          && (!('expiresAt' in resource.data)
-              || resource.data.expiresAt > request.time)
-          && (resource.data.maxUses == 0
-              || resource.data.useCount < resource.data.maxUses);
-      }
-
-      allow create: if request.auth != null && validShare();
-      allow get: if isAvailable();
+      // A share is a permanent public read-only pointer to an existing
+      // Telegram public-channel message. The file bytes never enter Firestore.
+      allow create: if request.auth != null
+        && validShare(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow get: if validShare(resource.data);
       allow list: if false;
-      allow update: if request.auth != null
-        && isAvailable()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['useCount'])
-        && request.resource.data.useCount == resource.data.useCount + 1;
-      allow delete: if false;
+      allow update, delete: if false;
     }
   }
 }
