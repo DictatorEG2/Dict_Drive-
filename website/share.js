@@ -5,7 +5,7 @@
       loadingTitle: "Opening your shared file",
       loadingBody: "Checking this share link…",
       openApp: "Open in Dict_Drive",
-      installApp: "Install Dict_Drive",
+      installApp: "View app releases",
       privacy: "Your file stays in Telegram. Dict_Drive stores only the share link details.",
       invalidTitle: "This share link is not valid",
       invalidBody: "Check that the link was copied completely.",
@@ -19,7 +19,7 @@
       loadingTitle: "جارٍ فتح الملف المُشارك",
       loadingBody: "نتحقق من صلاحية رابط المشاركة…",
       openApp: "فتح في Dict_Drive",
-      installApp: "تثبيت Dict_Drive",
+      installApp: "عرض إصدارات التطبيق",
       privacy: "ملفك يظل محفوظًا في تيليجرام. يخزن Dict_Drive بيانات رابط المشاركة فقط.",
       invalidTitle: "رابط المشاركة غير صالح",
       invalidBody: "تأكد من نسخ الرابط كاملًا.",
@@ -109,7 +109,7 @@
       appUri.searchParams.set("channel", username);
       appUri.searchParams.set("message", String(messageId));
       document.getElementById("open-app").href = appUri.toString();
-      document.getElementById("install-app").href = config.installUrl || "https://github.com/DictatorEG2/Dict_Drive-/releases/latest";
+      document.getElementById("install-app").href = config.installUrl || "https://github.com/DictatorEG2/Dict_Drive-/releases";
     } catch {
       showError(t.expiredTitle, t.expiredBody);
     }
