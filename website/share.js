@@ -94,7 +94,21 @@
       actions.hidden = false;
       status.textContent = lang === "ar" ? "تم التحقق من الرابط. افتح الملف باستخدام التطبيق." : "The link is valid. Open the file with the app.";
       document.querySelector("h1").textContent = data.name || (lang === "ar" ? "ملف تمت مشاركته معك" : "A file was shared with you");
-      document.getElementById("open-app").href = window.location.href;
+      const username = typeof data.telegramUsername === "string"
+        ? data.telegramUsername.trim().replace(/^@/, "")
+        : "";
+      const messageId = Number(data.messageId);
+      if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username) ||
+          !Number.isSafeInteger(messageId) || messageId <= 0) {
+        throw new Error("share-target-invalid");
+      }
+
+      // The copied/shareable URL remains HTTPS. This launch URI is only
+      // used by the landing-page button to hand the resolved target to the app.
+      const appUri = new URL("dictdrive://share/public");
+      appUri.searchParams.set("channel", username);
+      appUri.searchParams.set("message", String(messageId));
+      document.getElementById("open-app").href = appUri.toString();
       document.getElementById("install-app").href = config.installUrl || "https://github.com/DictatorEG2/Dict_Drive-/releases/latest";
     } catch {
       showError(t.expiredTitle, t.expiredBody);
