@@ -3,60 +3,56 @@
 ## Active branch
 `feature/dict-drive-branding`
 
-## Current approved direction: Dict_Drive HTTPS sharing
+## Approved direction: permanent Dict_Drive HTTPS sharing
 
-The user approved a Dict_Drive-owned HTTPS share URL backed by Firebase Hosting and Firestore share records. Telegram remains the file-storage transport; Firebase must never receive the file bytes.
-
-- Desired copied link shape: `https://<firebase-hosting-domain>/s/<random-token>`.
-- Installed Android app: verified HTTPS App Link opens the file inside Dict_Drive.
-- App not installed: Firebase Hosting serves a branded fallback page with an installation path.
-- Share records refer to a Telegram public-share channel/message and contain only metadata and access-policy fields.
-- Sharing is available only for files already uploaded to the public Telegram drive. No implicit private-to-public copy or upload.
-- Encrypted files remain excluded.
-- The private Telegram drive and its contents must remain unchanged.
+- User-facing links are permanent HTTPS URLs: `https://dictdrive-cfa73.web.app/s/<random-token>`.
+- Firebase Hosting serves the fallback page; Firestore stores share metadata only.
+- Telegram remains the file-storage transport. Never upload file bytes to Firebase.
+- Share only files already uploaded to the configured public Telegram drive.
+- Encrypted files and mixed private/public selections remain excluded.
+- Keep the existing private Telegram drive and its contents unchanged.
+- Expiry dates, use limits, usage counters, and revocation controls are out of scope.
 - Do not copy `dictdrive://` or `t.me` as the user-facing share link.
 
-### Current implementation status
-- [x] Firebase Hosting route scaffold for `/s/<token>`.
-- [x] Firestore security-rule scaffold.
-- [x] Firebase project/configuration supplied by user (project `dictdrive`, Hosting site `dictdrive-cfa73`, Firestore `europe-southwest1`, Anonymous Auth enabled, Android and Web app registrations supplied).
+## Firebase project supplied by the user
+
+- Project ID: `dictdrive`
+- Hosting site: `dictdrive-cfa73`
+- Hosting domain: `https://dictdrive-cfa73.web.app`
+- Firestore location: `europe-southwest1`
+- Billing: Spark (no-cost); do not enable Blaze.
+- Anonymous Authentication: enabled.
+- Android package: `com.drdisagree.teledrive`
+- Android and Web app registrations and public Web config have been supplied.
+
+## Current implementation status
+
+- [x] Hosting route scaffold for `/s/<token>`.
+- [x] Branded Arabic/English fallback page.
+- [x] Firebase Web config added.
+- [x] Firestore rules simplified to permanent public share records only; list/update/delete denied.
+- [x] Fallback page no longer checks expiry or use limits.
+- [x] Fallback page hands a validated Telegram public-channel/message target to the existing internal app URI.
 - [ ] Android Firebase Auth and Firestore integration.
-- [ ] HTTPS link creation and in-app token resolution.
-- [x] Fallback page now converts a validated Firestore share record into the existing app's `dictdrive://share/public` launch URI; the copied URL remains HTTPS.
-- [x] Replaced the fallback's broken `/releases/latest` destination with the valid Releases page; the GitHub API currently reports no published latest release, so a downloadable APK is not yet available there.
-- [ ] Verified Android App Links association using the real signing-certificate SHA-256 fingerprint.
-- [ ] Hosting deployment and end-to-end cross-device verification.
+- [ ] Generate cryptographically random permanent share tokens and create records from the app.
+- [ ] Resolve HTTPS tokens directly inside the app and open the existing read-only preview.
+- [ ] Add verified Android App Links association using the real signing-certificate SHA-256 fingerprint.
+- [ ] Deploy Hosting and Firestore rules.
+- [ ] End-to-end test on two devices.
 
-### Required setup values
-- Firebase project ID / Hosting domain.
-- Firebase Android app configuration for package `com.drdisagree.teledrive`.
-- Firebase web app public configuration for the fallback page.
-- SHA-256 fingerprint of the certificate used to sign the installable APK.
+## Build status
 
-Never invent these values, commit private credentials, or claim App Links are verified without testing.
-
-## Previous public Telegram-channel implementation (intermediate only)
-
-The branch currently contains a separate public Telegram channel feature:
-- Creates and registers a public Telegram channel using the signed-in user's TDLib session.
-- User switches to that drive before uploading files they intend to publish.
-- Public-share previews resolve a Telegram channel/message and use a read-only in-memory file model.
-- Encrypted files and mixed public/private selections are rejected.
-- The old Share action currently emits a `dictdrive://` URI plus a `t.me` fallback. This is not the final approved user-facing link and must be replaced by HTTPS share records.
+- Latest confirmed Android debug APK build before the permanent-only cleanup: successful, run `52901038828`, artifact `Dict-Drive-Android-debug`.
+- Latest confirmed repository test/build workflow before the permanent-only cleanup: successful, run `52901044302`.
+- The cleanup commits have not yet been rebuilt or retested.
+- No official GitHub Release is published; the debug artifact is not a production release.
 
 ## Guardrails
 
 - No Telegram bot.
-- Do not copy/move files from the private drive to the public drive.
-- Keep the private storage channel and its data intact.
-- Keep the public-channel privacy warning visible.
+- No private-to-public copy or implicit upload.
+- No changes to the private storage channel or its contents.
 - Do not change applicationId/package name, database identity, or signing keys.
 - Preserve all existing app languages and RTL/LTR support.
-- Do not claim build/test/deployment success without actual results.
-
-## Latest build-enablement pass
-
-- Android build workflow was adjusted to handle an absent release keystore without attempting to decode an empty secret.
-- A previous Android Actions build completed successfully, but that does not verify the HTTPS sharing feature.
-- No end-to-end Firebase or real Telegram cross-device test has been performed for HTTPS sharing.
-- The Android APK workflow run associated with the share-page change was cancelled; no artifact was produced by that run.
+- Never commit private credentials or invent a signing fingerprint.
+- Do not claim build, deployment, or end-to-end success without actual results.
