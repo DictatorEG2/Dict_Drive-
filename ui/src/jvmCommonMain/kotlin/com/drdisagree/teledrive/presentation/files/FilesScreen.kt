@@ -1137,7 +1137,7 @@ fun FilesScreen(
     pendingPublicShareLinks?.let { links ->
         ConfirmDialog(
             title = stringResource(Res.string.files_public_share_warning_title),
-            message = stringResource(Res.string.files_public_share_warning),
+            message = "${stringResource(Res.string.files_public_share_warning)}\n\n$links",
             confirmLabel = stringResource(Res.string.common_share),
             onConfirm = {
                 pendingPublicShareLinks = null
