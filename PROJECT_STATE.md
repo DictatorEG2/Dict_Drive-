@@ -35,6 +35,7 @@
 - [x] Public Telegram channel username is displayed as a clickable `t.me/<username>` link in the storage-channel list when the public drive is configured.
 - [x] Telegram contact/channel shortcut remains available under Settings → About; it currently points to `https://t.me/Dictator_EG`.
 - [x] Fallback page hands a validated Telegram public-channel/message target to the existing internal app URI.
+- [x] Removed the old donation/developer entries from all 19 common UI locale string files; the About screen and AppLinks no longer show the original developer identity or donation link.
 - [x] Android Firebase anonymous Auth REST sign-in and Firestore REST write integration added.
 - [x] Generate 192-bit cryptographically random permanent share tokens and create Firestore records from the app's public-file share flow.
 - [ ] Verify Firebase rules are deployed and the live Firestore write succeeds (not yet confirmed).
