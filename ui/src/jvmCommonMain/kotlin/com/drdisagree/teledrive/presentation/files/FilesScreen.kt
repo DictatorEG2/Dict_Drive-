@@ -693,6 +693,15 @@ fun FilesScreen(
                                                 }
                                             }
 
+                                            IconTooltip(label = stringResource(Res.string.common_share)) {
+                                                IconButton(onClick = { viewModel.shareSelected() }) {
+                                                    Icon(
+                                                        Icons.Filled.Share,
+                                                        contentDescription = stringResource(Res.string.common_share)
+                                                    )
+                                                }
+                                            }
+
                                             Box {
                                                 val actionsLabel = stringResource(Res.string.common_actions)
 
