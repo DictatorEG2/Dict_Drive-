@@ -1010,7 +1010,7 @@ class FilesViewModel(
                             mimeType = file.mimeType,
                             sizeBytes = file.sizeBytes,
                             telegramUsername = publicUsername,
-                            messageId = file.messageId.toString()
+                            messageId = requireNotNull(file.messageId).toString()
                         )
                     }
                     _shareLinkRequests.tryEmit(links.joinToString("\n"))
