@@ -83,7 +83,7 @@
       const shareDoc = await response.json();
       const fields = shareDoc.fields || {};
       const data = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, firestoreValue(value)]));
-      const expired = !data.expiresAt || data.expiresAt <= Date.now();
+      const expired = data.expiresAt != null && data.expiresAt <= Date.now();
       const exhausted = data.maxUses > 0 && data.useCount >= data.maxUses;
       if (data.disabled !== false || expired || exhausted) throw new Error("share-unavailable");
 
