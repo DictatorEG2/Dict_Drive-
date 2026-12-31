@@ -41,7 +41,8 @@
 - [x] Restrict the Files screen share action to files already stored in the configured public channel; private files and folders are rejected with a clear message and never fall back to local-file sharing.
 - [x] After confirmation, copy generated HTTPS links and open the Android system share sheet with the link text.
 - [ ] Verify Firebase rules are deployed and the live Firestore write succeeds (not yet confirmed).
-- [ ] Resolve HTTPS tokens directly inside the app and open the existing read-only preview.
+- [x] Resolve incoming HTTPS share tokens in the Android app through the public Firestore read-only record and route them to the existing public-share preview destination.
+- [ ] Verify Android App Links automatically using the real release signing-certificate SHA-256 fingerprint; the HTTPS intent filter is present but is not marked `autoVerify` until that fingerprint is available.
 - [ ] Add verified Android App Links association using the real signing-certificate SHA-256 fingerprint.
 - [ ] Deploy Hosting and Firestore rules; the GitHub service-account secret is not confirmed as configured.
 - [ ] End-to-end test on two devices, including HTTPS fallback and app opening.

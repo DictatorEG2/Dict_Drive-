@@ -29,6 +29,11 @@ import com.drdisagree.teledrive.presentation.platform.LauncherIconSwitcher
 import com.drdisagree.teledrive.presentation.platform.ProvidePlatformActions
 import com.drdisagree.teledrive.presentation.platform.ProvideTvFocus
 import kotlinx.coroutines.Dispatchers
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -123,8 +128,23 @@ class MainActivity : FragmentActivity() {
         pendingShare.offerText(sharedText)
 
         val publicShare = publicShareTarget(intent)
+        if (publicShare != null) {
+            notificationTarget.value = publicShare
+            return
+        }
+
+        val httpsToken = httpsShareToken(intent)
+        if (httpsToken != null) {
+            notificationTarget.value = null
+            lifecycleScope.launch {
+                notificationTarget.value = withContext(Dispatchers.IO) {
+                    resolveHttpsShareTarget(httpsToken)
+                }
+            }
+            return
+        }
+
         notificationTarget.value = when {
-            publicShare != null -> publicShare
             shared.isNotEmpty() -> NotificationTarget(AppNotifications.DESTINATION_FILES)
             !sharedText.isNullOrBlank() -> NotificationTarget(AppNotifications.DESTINATION_NOTE)
             else -> targetOf(intent)
@@ -150,6 +170,43 @@ class MainActivity : FragmentActivity() {
 
         return NotificationTarget("PUBLIC_SHARE|$username|$messageId")
     }
+
+    private fun httpsShareToken(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_VIEW) return null
+        val uri = intent.data ?: return null
+        if (uri.scheme != "https" || uri.host != "dictdrive-cfa73.web.app") return null
+        val segments = uri.pathSegments
+        if (segments.size != 2 || segments[0] != "s") return null
+        return segments[1].takeIf { it.matches(Regex("[A-Za-z0-9_-]{22,64}")) }
+    }
+
+    private fun resolveHttpsShareTarget(token: String): NotificationTarget? = runCatching {
+        val apiKey = "AIzaSyCtLLZX0jJDsWKLyl7weHasMimo1drly54"
+        val endpoint = "https://firestore.googleapis.com/v1/projects/dictdrive/databases/(default)/documents/shares/$token?key=$apiKey"
+        val connection = URL(endpoint).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 15000
+            connection.readTimeout = 15000
+            connection.setRequestProperty("Accept", "application/json")
+            if (connection.responseCode !in 200..299) return@runCatching null
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val fields = Json.parseToJsonElement(body).jsonObject["fields"]?.jsonObject
+                ?: return@runCatching null
+            val username = fields["telegramUsername"]?.jsonObject
+                ?.get("stringValue")?.jsonPrimitive?.content
+                ?.trim()?.removePrefix("@")
+                ?.takeIf { it.matches(Regex("[A-Za-z][A-Za-z0-9_]{4,31}")) }
+                ?: return@runCatching null
+            val messageId = fields["messageId"]?.jsonObject
+                ?.get("integerValue")?.jsonPrimitive?.content
+                ?.toLongOrNull()?.takeIf { it > 0 }
+                ?: return@runCatching null
+            NotificationTarget("PUBLIC_SHARE|$username|$messageId")
+        } finally {
+            connection.disconnect()
+        }
+    }.getOrNull()
 
     private fun sharedUris(intent: Intent?): List<Uri> = when (intent?.action) {
         Intent.ACTION_SEND ->
