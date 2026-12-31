@@ -38,6 +38,8 @@
 - [x] Removed the old donation/developer entries from all 19 common UI locale string files; the About screen and AppLinks no longer show the original developer identity or donation link.
 - [x] Android Firebase anonymous Auth REST sign-in and Firestore REST write integration added.
 - [x] Generate 192-bit cryptographically random permanent share tokens and create Firestore records from the app's public-file share flow.
+- [x] Restrict the Files screen share action to files already stored in the configured public channel; private files and folders are rejected with a clear message and never fall back to local-file sharing.
+- [x] After confirmation, copy generated HTTPS links and open the Android system share sheet with the link text.
 - [ ] Verify Firebase rules are deployed and the live Firestore write succeeds (not yet confirmed).
 - [ ] Resolve HTTPS tokens directly inside the app and open the existing read-only preview.
 - [ ] Add verified Android App Links association using the real signing-certificate SHA-256 fingerprint.

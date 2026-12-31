@@ -33,6 +33,7 @@ import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.presentation.applock.requireDeviceOwner
 import com.drdisagree.teledrive.presentation.common.openLink
 import com.drdisagree.teledrive.presentation.common.shareLocalFiles
+import com.drdisagree.teledrive.presentation.common.sharePlainText
 import com.drdisagree.teledrive.presentation.components.FileSystemFolderPickerDialog
 import com.drdisagree.teledrive.presentation.components.FolderListResult
 import com.drdisagree.teledrive.presentation.components.LocalFolderItem
@@ -148,8 +149,14 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     }
 
     val fileSharer = remember(context) {
-        FileSharer { paths, mimeType, chooserTitle ->
-            shareLocalFiles(context, paths, mimeType, chooserTitle)
+        object : FileSharer {
+            override fun share(paths: List<String>, mimeType: String, chooserTitle: String) {
+                shareLocalFiles(context, paths, mimeType, chooserTitle)
+            }
+
+            override fun shareText(text: String, chooserTitle: String) {
+                sharePlainText(context, text, chooserTitle)
+            }
         }
     }
 

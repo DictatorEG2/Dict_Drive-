@@ -232,6 +232,8 @@ fun FilesScreen(
     val clipboardManager = LocalClipboardManager.current
     val coroutineScope = rememberCoroutineScope()
     val publicLinkCopiedMessage = stringResource(Res.string.files_public_share_link_copied)
+    val fileSharer = LocalFileSharer.current
+    val shareChooserTitle = stringResource(Res.string.preview_share_chooser_title)
     var pendingPublicShareLinks by remember { mutableStateOf<String?>(null) }
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
     val files = viewModel.pagedFiles.collectAsLazyPagingItems()
@@ -1151,6 +1153,7 @@ fun FilesScreen(
             onConfirm = {
                 pendingPublicShareLinks = null
                 clipboardManager.setText(AnnotatedString(links))
+                fileSharer.shareText(links, shareChooserTitle)
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(publicLinkCopiedMessage)
                 }
@@ -1159,8 +1162,6 @@ fun FilesScreen(
         )
     }
 
-    val fileSharer = LocalFileSharer.current
-    val shareChooserTitle = stringResource(Res.string.preview_share_chooser_title)
     LaunchedEffect(Unit) {
         viewModel.shareRequests.collect { request ->
             fileSharer.share(request.paths, request.mimeType, shareChooserTitle)

@@ -44,3 +44,18 @@ fun shareLocalFiles(
         Intent.createChooser(intent, chooserTitle)
     )
 }
+
+/** Shares a URL or text without converting it into a file attachment. */
+fun sharePlainText(
+    context: Context,
+    text: String,
+    chooserTitle: String
+) {
+    if (text.isBlank()) return
+
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(intent, chooserTitle))
+}

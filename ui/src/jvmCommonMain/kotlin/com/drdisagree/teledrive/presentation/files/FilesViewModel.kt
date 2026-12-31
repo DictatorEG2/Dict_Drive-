@@ -989,74 +989,41 @@ class FilesViewModel(
             val preferences = settingsRepository.preferences.first()
             val publicChatId = preferences.publicShareChatId
             val publicUsername = preferences.publicShareUsername
-            val containsPublicShareFile = publicChatId != null && files.any { it.chatId == publicChatId }
-            if (containsPublicShareFile) {
-                if (files.any { it.chatId != publicChatId || it.messageId == null }) {
-                    _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
-                    return@launch
-                }
-                if (files.any { it.isEncrypted }) {
-                    _messages.tryEmit(UiText.Resource(Res.string.files_share_public_encrypted))
-                    return@launch
-                }
-                if (publicUsername.isNullOrBlank()) {
-                    _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
-                    return@launch
-                }
-                try {
-                    val links = files.map { file ->
-                        createPermanentShareLink(
-                            name = file.name,
-                            mimeType = file.mimeType,
-                            sizeBytes = file.sizeBytes,
-                            telegramUsername = publicUsername,
-                            messageId = requireNotNull(file.messageId).toString()
-                        )
-                    }
-                    _shareLinkRequests.tryEmit(links.joinToString("\n"))
-                } catch (error: Throwable) {
-                    _messages.tryEmit(
-                        UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
+
+            // Sharing is deliberately public-drive-only. Never fall back to local file
+            // sharing or create an archive for private-drive files or folders.
+            if (publicChatId == null || files.any { it.chatId != publicChatId || it.messageId == null }) {
+                _messages.tryEmit(
+                    UiText.Plain("المشاركة متاحة فقط للملفات الموجودة مسبقًا في القناة العامة. ملفات القناة الخاصة لا يمكن مشاركتها.")
+                )
+                return@launch
+            }
+
+            if (files.any { it.isEncrypted }) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_encrypted))
+                return@launch
+            }
+            if (publicUsername.isNullOrBlank()) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+
+            try {
+                val links = files.map { file ->
+                    createPermanentShareLink(
+                        name = file.name,
+                        mimeType = file.mimeType,
+                        sizeBytes = file.sizeBytes,
+                        telegramUsername = publicUsername,
+                        messageId = requireNotNull(file.messageId).toString()
                     )
                 }
-                return@launch
+                _shareLinkRequests.tryEmit(links.joinToString("\n"))
+            } catch (error: Throwable) {
+                _messages.tryEmit(
+                    UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
+                )
             }
-
-            if (folderIds.isNotEmpty()) {
-                val localFiles = files.filter { file ->
-                    file.localPath?.let { path -> java.io.File(path).isFile && java.io.File(path).canRead() } == true
-                }
-                if (localFiles.size != files.size) {
-                    _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
-                    return@launch
-                }
-
-                runCatching {
-                    createFolderShareArchive(
-                        files = files,
-                        fileRepository = fileRepository,
-                        cacheDirectory = storagePaths.cacheDir
-                    )
-                }.onSuccess { archive ->
-                    _shareRequests.tryEmit(ShareRequest(listOf(archive.absolutePath), "application/zip"))
-                }.onFailure {
-                    _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
-                }
-                return@launch
-            }
-
-            val paths = files.mapNotNull { file ->
-                file.localPath?.takeIf { path ->
-                    java.io.File(path).isFile && java.io.File(path).canRead()
-                }
-            }
-            if (paths.size != files.size) {
-                _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
-                return@launch
-            }
-
-            val mimeType = files.map { it.mimeType }.distinct().singleOrNull() ?: "*/*"
-            _shareRequests.tryEmit(ShareRequest(paths, mimeType))
         }
     }
 
