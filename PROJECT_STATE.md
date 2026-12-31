@@ -35,18 +35,27 @@
 - [x] Public Telegram channel username is displayed as a clickable `t.me/<username>` link in the storage-channel list when the public drive is configured.
 - [x] Telegram contact/channel shortcut remains available under Settings → About; it currently points to `https://t.me/Dictator_EG`.
 - [x] Fallback page hands a validated Telegram public-channel/message target to the existing internal app URI.
-- [ ] Android Firebase Auth and Firestore integration.
-- [ ] Generate cryptographically random permanent share tokens and create records from the app.
+- [x] Android Firebase anonymous Auth REST sign-in and Firestore REST write integration added.
+- [x] Generate 192-bit cryptographically random permanent share tokens and create Firestore records from the app's public-file share flow.
+- [ ] Verify Firebase rules are deployed and the live Firestore write succeeds (not yet confirmed).
 - [ ] Resolve HTTPS tokens directly inside the app and open the existing read-only preview.
 - [ ] Add verified Android App Links association using the real signing-certificate SHA-256 fingerprint.
-- [ ] Deploy Hosting and Firestore rules.
-- [ ] End-to-end test on two devices.
+- [ ] Deploy Hosting and Firestore rules; the GitHub service-account secret is not confirmed as configured.
+- [ ] End-to-end test on two devices, including HTTPS fallback and app opening.
+
+## Branding cleanup
+
+- [x] Removed Buy Me a Coffee and inherited developer rows from the About screen.
+- [x] Removed the funding file and inherited donation/upstream release badges from the English and translated README files.
+- [x] Removed inherited donation/developer string resources from all 19 UI locales.
+- [x] Updated repository, release, and issue links to the Dict_Drive repository.
+- Technical package and source namespaces remain unchanged (`com.drdisagree.teledrive`) to preserve installation identity and existing app data. Existing third-party license notices are retained.
 
 ## Build status
 
 - Latest confirmed Android debug APK build before the permanent-only cleanup: successful, run `52901038828`, artifact `Dict-Drive-Android-debug`.
 - Latest confirmed repository test/build workflow before the permanent-only cleanup: successful, run `52901044302`.
-- The cleanup commits have not yet been rebuilt or retested.
+- The Firebase sharing and branding changes are awaiting GitHub Actions build/test results.
 - No official GitHub Release is published; the debug artifact is not a production release.
 
 ## Guardrails
