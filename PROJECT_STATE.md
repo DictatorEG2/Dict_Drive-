@@ -22,6 +22,7 @@ The user approved a Dict_Drive-owned HTTPS share URL backed by Firebase Hosting 
 - [ ] Firebase project/configuration supplied by user.
 - [ ] Android Firebase Auth and Firestore integration.
 - [ ] HTTPS link creation and in-app token resolution.
+- [x] Fallback page now converts a validated Firestore share record into the existing app's `dictdrive://share/public` launch URI; the copied URL remains HTTPS.
 - [ ] Verified Android App Links association using the real signing-certificate SHA-256 fingerprint.
 - [ ] Hosting deployment and end-to-end cross-device verification.
 
