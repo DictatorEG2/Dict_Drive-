@@ -9,8 +9,8 @@
       privacy: "Your file stays in Telegram. Dict_Drive stores only the share link details.",
       invalidTitle: "This share link is not valid",
       invalidBody: "Check that the link was copied completely.",
-      expiredTitle: "This share link is no longer available",
-      expiredBody: "The owner may have expired, disabled, or reached the use limit for this link.",
+      unavailableTitle: "This shared file is unavailable",
+      unavailableBody: "The share record could not be found or is not available.",
       configTitle: "Dict_Drive sharing is being set up",
       configBody: "This link service has not been connected to its Firebase project yet."
     },
@@ -23,8 +23,8 @@
       privacy: "ملفك يظل محفوظًا في تيليجرام. يخزن Dict_Drive بيانات رابط المشاركة فقط.",
       invalidTitle: "رابط المشاركة غير صالح",
       invalidBody: "تأكد من نسخ الرابط كاملًا.",
-      expiredTitle: "رابط المشاركة لم يعد متاحًا",
-      expiredBody: "ربما انتهت صلاحيته أو عطّله المالك أو وصل إلى حد الاستخدام.",
+      unavailableTitle: "الملف المُشارك غير متاح",
+      unavailableBody: "تعذر العثور على سجل المشاركة أو أنه غير متاح.",
       configTitle: "جارٍ إعداد مشاركة Dict_Drive",
       configBody: "لم يتم ربط خدمة الروابط بمشروع Firebase بعد."
     }
@@ -83,9 +83,7 @@
       const shareDoc = await response.json();
       const fields = shareDoc.fields || {};
       const data = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, firestoreValue(value)]));
-      const expired = data.expiresAt != null && data.expiresAt <= Date.now();
-      const exhausted = data.maxUses > 0 && data.useCount >= data.maxUses;
-      if (data.disabled !== false || expired || exhausted) throw new Error("share-unavailable");
+      if (!data.name || !data.telegramUsername || !data.messageId) throw new Error("share-unavailable");
 
       document.getElementById("file-name").textContent = data.name || "Shared file";
       const meta = [formatSize(data.sizeBytes), data.mimeType].filter(Boolean).join(" · ");
@@ -111,7 +109,7 @@
       document.getElementById("open-app").href = appUri.toString();
       document.getElementById("install-app").href = config.installUrl || "https://github.com/DictatorEG2/Dict_Drive-/releases";
     } catch {
-      showError(t.expiredTitle, t.expiredBody);
+      showError(t.unavailableTitle, t.unavailableBody);
     }
   }
 
