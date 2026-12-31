@@ -27,7 +27,11 @@ import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.UserNotices
 import com.drdisagree.teledrive.presentation.common.toUiText
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.files.createPermanentShareLink
 import com.drdisagree.teledrive.resources.preview_fetch_failed
+import com.drdisagree.teledrive.resources.files_share_public_mixed_selection
+import com.drdisagree.teledrive.resources.files_share_public_encrypted
+import com.drdisagree.teledrive.resources.files_share_public_channel_missing
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.message_download_queued
 import com.drdisagree.teledrive.resources.message_file_deleted
@@ -89,6 +93,9 @@ class PreviewViewModel(
 
     private val _infoTarget = MutableStateFlow<DriveFile?>(null)
     val infoTarget: StateFlow<DriveFile?> = _infoTarget.asStateFlow()
+
+    private val _shareLinkRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val shareLinkRequests = _shareLinkRequests.asSharedFlow()
 
     private val contentCache = mutableMapOf<String, StateFlow<PreviewContent>>()
 
@@ -345,6 +352,42 @@ class PreviewViewModel(
 
         val remaining = files.filterNot { it.id == fileId }
         _uiState.update { it.copy(files = remaining, closed = remaining.isEmpty()) }
+    }
+
+    fun shareLink(file: DriveFile) {
+        viewModelScope.launch {
+            val preferences = settingsRepository.preferences.first()
+            val publicChatId = preferences.publicShareChatId
+            val publicUsername = preferences.publicShareUsername
+
+            if (publicChatId == null || file.chatId != publicChatId || file.messageId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
+                return@launch
+            }
+            if (file.isEncrypted) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_encrypted))
+                return@launch
+            }
+            if (publicUsername.isNullOrBlank()) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+
+            try {
+                val link = createPermanentShareLink(
+                    name = file.name,
+                    mimeType = file.mimeType,
+                    sizeBytes = file.sizeBytes,
+                    telegramUsername = publicUsername,
+                    messageId = requireNotNull(file.messageId).toString()
+                )
+                _shareLinkRequests.tryEmit(link)
+            } catch (error: Throwable) {
+                _messages.tryEmit(
+                    UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
+                )
+            }
+        }
     }
 
     fun download(file: DriveFile) {
