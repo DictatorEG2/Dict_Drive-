@@ -80,14 +80,13 @@
       const endpoint = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(config.projectId)}/databases/(default)/documents/shares/${encodeURIComponent(token)}?key=${encodeURIComponent(config.apiKey)}`;
       const response = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
       if (!response.ok) throw new Error("share-unavailable");
-      const document = await response.json();
-      const fields = document.fields || {};
+      const shareDoc = await response.json();
+      const fields = shareDoc.fields || {};
       const data = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, firestoreValue(value)]));
       const expired = !data.expiresAt || data.expiresAt <= Date.now();
       const exhausted = data.maxUses > 0 && data.useCount >= data.maxUses;
       if (data.disabled !== false || expired || exhausted) throw new Error("share-unavailable");
 
-      document.querySelector;
       document.getElementById("file-name").textContent = data.name || "Shared file";
       const meta = [formatSize(data.sizeBytes), data.mimeType].filter(Boolean).join(" · ");
       document.getElementById("file-meta").textContent = meta;
