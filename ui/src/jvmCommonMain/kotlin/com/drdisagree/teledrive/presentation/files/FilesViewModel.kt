@@ -1003,11 +1003,22 @@ class FilesViewModel(
                     _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
                     return@launch
                 }
-                val links = files.map { file ->
-                    "Dict_Drive: dictdrive://share/public?channel=$publicUsername&message=${file.messageId}\n" +
-                        "Telegram: https://t.me/$publicUsername/${file.messageId}"
+                try {
+                    val links = files.map { file ->
+                        createPermanentShareLink(
+                            name = file.name,
+                            mimeType = file.mimeType,
+                            sizeBytes = file.sizeBytes,
+                            telegramUsername = publicUsername,
+                            messageId = file.messageId.toString()
+                        )
+                    }
+                    _shareLinkRequests.tryEmit(links.joinToString("\n"))
+                } catch (error: Throwable) {
+                    _messages.tryEmit(
+                        UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
+                    )
                 }
-                _shareLinkRequests.tryEmit(links.joinToString("\n\n"))
                 return@launch
             }
 
