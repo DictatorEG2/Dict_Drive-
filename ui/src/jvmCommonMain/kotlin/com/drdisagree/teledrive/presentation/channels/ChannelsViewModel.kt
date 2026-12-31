@@ -88,7 +88,14 @@ class ChannelsViewModel(
         run(UiText.Resource(Res.string.channels_creating_public_share)) {
             channelRepository.createPublicShareChannel(label, username).also { result ->
                 if (result is AppResult.Success) {
-                    _messages.tryEmit(UiText.Resource(Res.string.channels_public_share_created))
+                    // Make the newly-created public drive the active upload destination.
+                    // This prevents users from uploading into their private drive by mistake.
+                    when (val switched = channelRepository.switchTo(result.value.chatId)) {
+                        is AppResult.Success ->
+                            _messages.tryEmit(UiText.Resource(Res.string.channels_public_share_created))
+                        is AppResult.Failure ->
+                            _messages.tryEmit(switched.error.toUiText())
+                    }
                 }
             }
         }
