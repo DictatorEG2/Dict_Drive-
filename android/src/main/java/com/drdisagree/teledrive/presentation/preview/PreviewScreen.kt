@@ -74,6 +74,8 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,6 +100,7 @@ import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.LoadingState
 import com.drdisagree.teledrive.presentation.components.RenameDialog
 import com.drdisagree.teledrive.presentation.platform.LocalImageClipboard
+import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.platform.rememberIsTv
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_actions
@@ -106,6 +109,7 @@ import com.drdisagree.teledrive.resources.common_download
 import com.drdisagree.teledrive.resources.common_free_space
 import com.drdisagree.teledrive.resources.common_move_trash
 import com.drdisagree.teledrive.resources.common_rename
+import com.drdisagree.teledrive.resources.common_share
 import com.drdisagree.teledrive.resources.common_rename_file
 import com.drdisagree.teledrive.resources.common_upload
 import com.drdisagree.teledrive.resources.files_hide
@@ -124,7 +128,8 @@ import com.drdisagree.teledrive.resources.preview_copy_image
 import com.drdisagree.teledrive.resources.preview_copy_image_failed
 import com.drdisagree.teledrive.resources.preview_image_copied
 import com.drdisagree.teledrive.resources.preview_open_with
-import com.drdisagree.teledrive.resources.preview_share_copy
+import com.drdisagree.teledrive.resources.files_public_share_warning_title
+import com.drdisagree.teledrive.resources.files_public_share_warning
 import com.drdisagree.teledrive.resources.preview_stream_failed
 import com.drdisagree.teledrive.resources.preview_unarchive
 import java.io.File
@@ -165,6 +170,7 @@ fun PreviewScreen(
     var renameTarget by remember { mutableStateOf<DriveFile?>(null) }
     var deleteTarget by remember { mutableStateOf<DriveFile?>(null) }
     var showOverflow by remember { mutableStateOf(false) }
+    var pendingPublicShareLink by remember { mutableStateOf<String?>(null) }
 
     val deleteConsentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
@@ -173,6 +179,12 @@ fun PreviewScreen(
     }
 
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
+
+    LaunchedEffect(Unit) {
+        viewModel.shareLinkRequests.collect { link ->
+            pendingPublicShareLink = link
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.deleteConsentRequests.collect { request ->
@@ -540,15 +552,13 @@ fun PreviewScreen(
                                                     )
                                                 }
 
-                                                if (currentFile.hasLocalCopy) {
-                                                    DropdownMenuItem(
-                                                        text = { Text(stringResource(Res.string.preview_share_copy)) },
-                                                        onClick = {
-                                                            showOverflow = false
-                                                            shareFile(context, currentFile, shareChooserTitle)
-                                                        }
-                                                    )
-                                                }
+                                                DropdownMenuItem(
+                                                    text = { Text(stringResource(Res.string.common_share)) },
+                                                    onClick = {
+                                                        showOverflow = false
+                                                        viewModel.shareLink(currentFile)
+                                                    }
+                                                )
 
                                                 if (currentFile.hasRemoteCopy && !currentFile.hasLocalCopy) {
                                                     DropdownMenuItem(
@@ -666,6 +676,22 @@ fun PreviewScreen(
         )
     }
 
+    pendingPublicShareLink?.let { link ->
+        val clipboardManager = LocalClipboardManager.current
+        val fileSharer = LocalFileSharer.current
+        ConfirmDialog(
+            title = stringResource(Res.string.files_public_share_warning_title),
+            message = "${stringResource(Res.string.files_public_share_warning)}\n\n$link",
+            confirmLabel = stringResource(Res.string.common_share),
+            onConfirm = {
+                pendingPublicShareLink = null
+                clipboardManager.setText(AnnotatedString(link))
+                fileSharer.shareText(link, shareChooserTitle)
+            },
+            onDismiss = { pendingPublicShareLink = null }
+        )
+    }
+
     deleteTarget?.let { file ->
         ConfirmDialog(
             title = stringResource(Res.string.preview_move_to_trash),
@@ -711,24 +737,3 @@ private suspend fun playInAnotherApp(
     }
 }
 
-private fun shareFile(context: Context, file: DriveFile, chooserTitle: String) {
-    val localPath = file.localPath ?: return
-
-    val uri = FileProvider.getUriForFile(
-        context,
-        "${context.packageName}.fileprovider",
-        File(localPath)
-    )
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = file.mimeType
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-
-    context.startActivity(
-        Intent.createChooser(
-            intent,
-            chooserTitle
-        )
-    )
-}
