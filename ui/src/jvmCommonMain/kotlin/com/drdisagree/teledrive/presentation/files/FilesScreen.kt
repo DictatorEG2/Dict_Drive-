@@ -1162,12 +1162,6 @@ fun FilesScreen(
         )
     }
 
-    LaunchedEffect(Unit) {
-        viewModel.shareRequests.collect { request ->
-            fileSharer.share(request.paths, request.mimeType, shareChooserTitle)
-        }
-    }
-
     val sharedUris by viewModel.sharedUris.collectAsStateWithLifecycle()
     if (sharedUris.isNotEmpty()) {
         FolderPickerHost(
