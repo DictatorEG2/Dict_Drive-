@@ -38,12 +38,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.domain.model.DriveChannel
 import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.presentation.components.ChannelAvatar
 import com.drdisagree.teledrive.presentation.components.FocusRingHost
 import com.drdisagree.teledrive.presentation.components.IconTooltip
+import com.drdisagree.teledrive.presentation.platform.LocalUrlOpener
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.channels_backup_paused
 import com.drdisagree.teledrive.resources.channels_change_picture
@@ -80,6 +82,7 @@ internal fun ChannelRow(
     modifier: Modifier = Modifier
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    val urlOpener = LocalUrlOpener.current
 
     val container by animateColorAsState(
         targetValue = if (channel.isActive) {
@@ -139,6 +142,24 @@ internal fun ChannelRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+
+            channel.publicUsername
+                ?.takeIf { channel.isPublicShare && it.matches(Regex("^[A-Za-z][A-Za-z0-9_]{4,31}$")) }
+                ?.let { username ->
+                    Text(
+                        text = "t.me/$username",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = TextDecoration.Underline,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(top = 3.dp)
+                            .clickable(role = Role.Button) {
+                                urlOpener.open("https://t.me/$username")
+                            }
+                    )
+                }
 
             if (channel.backupPaused) {
                 Row(
