@@ -16,7 +16,7 @@
 2. Dict_Drive creates a random, unguessable token and writes a share record to Firestore using Firebase Authentication (anonymous sign-in).
 3. The app copies only the HTTPS URL to the clipboard.
 4. Recipient opens the URL. Android App Links route it into the app if installed; otherwise Hosting displays the fallback page.
-5. The app resolves the token, checks disabled/expiry/use-limit state, and fetches the referenced Telegram message through the recipient's signed-in TDLib session.
+5. The fallback page currently reads the share record and hands its validated Telegram public-channel/message target to the app's existing internal launch handler. Direct HTTPS token resolution inside Android is still pending.
 6. The file preview remains read-only. The Telegram file itself is not proxied through Firebase.
 
 ## Security and limitations
@@ -40,6 +40,7 @@
 - [ ] Add Android Firebase Auth/Firestore integration and anonymous sign-in.
 - [ ] Replace custom URI/Telegram fallback generation with HTTPS share-record creation.
 - [ ] Resolve HTTPS tokens in-app, enforce expiry/use limits, and open the existing read-only preview.
+- [x] Connect the fallback page's Open in Dict_Drive button to the existing public-share launch handler without changing the copied HTTPS URL.
 - [ ] Add the verified Android App Links association file using the real signing certificate fingerprint.
 - [ ] Deploy Hosting and Firestore rules.
 - [ ] Build and test on Android; verify installed-app and browser-fallback paths on two devices.
