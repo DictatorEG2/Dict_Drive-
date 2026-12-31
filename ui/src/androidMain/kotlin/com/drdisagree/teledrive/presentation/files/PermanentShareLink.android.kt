@@ -79,7 +79,7 @@ actual suspend fun createPermanentShareLink(
                 putJsonArray("updateTransforms") {
                     add(buildJsonObject {
                         put("fieldPath", "createdAt")
-                        putJsonObject("setToServerValue") { put("value", "REQUEST_TIME") }
+                        put("setToServerValue", "REQUEST_TIME")
                     })
                 }
             })
