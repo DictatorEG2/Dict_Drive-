@@ -988,8 +988,6 @@
     <string name="about_check_updates">अपडेट जांचें</string>
     <string name="about_check_updates_summary">इस बिल्ड की तुलना नई रिलीज़ से करता है</string>
     <string name="about_checking">जांच हो रही है…</string>
-    <string name="about_donate">मुझे एक कॉफ़ी पिलाएं</string>
-    <string name="about_donate_summary">ऐप के पीछे के काम को सपोर्ट करें</string>
     <string name="about_no_update">आप नए वर्शन पर हैं</string>
     <string name="about_update_check_failed">अपडेट की जाँच नहीं हो सकी</string>
     <string name="about_section_project">प्रोजेक्ट</string>
