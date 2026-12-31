@@ -988,8 +988,6 @@
     <string name="about_check_updates">בדיקת עדכונים</string>
     <string name="about_check_updates_summary">משווה את הגרסה הזאת לגרסה האחרונה</string>
     <string name="about_checking">בודק…</string>
-    <string name="about_donate">קנה לי קפה</string>
-    <string name="about_donate_summary">תמיכה בעבודה שמאחורי האפליקציה</string>
     <string name="about_no_update">אתה בגרסה האחרונה</string>
     <string name="about_update_check_failed">לא ניתן לבדוק עדכונים</string>
     <string name="about_section_project">פרויקט</string>
