@@ -1,0 +1,39 @@
+name: Deploy Dict_Drive share website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Verify Firebase Hosting files
+        shell: bash
+        run: |
+          test -f firebase.json
+          test -f firestore.rules
+          test -f website/share.html
+          test -f website/share.css
+          test -f website/share.js
+          test -f website/share-config.js
+          node --check website/share.js
+          node --check website/share-config.js
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DICTDRIVE }}
+          projectId: dictdrive
+          firebaseHostingSiteId: dictdrive-cfa73
+          channelId: live
