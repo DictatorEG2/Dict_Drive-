@@ -142,9 +142,6 @@ class FilesViewModel(
     private val _editRequests = MutableSharedFlow<EditNoteRequest>(extraBufferCapacity = 2)
     val editRequests = _editRequests.asSharedFlow()
 
-    private val _shareRequests = MutableSharedFlow<ShareRequest>(extraBufferCapacity = 2)
-    val shareRequests = _shareRequests.asSharedFlow()
-
     private val _shareLinkRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val shareLinkRequests = _shareLinkRequests.asSharedFlow()
 
