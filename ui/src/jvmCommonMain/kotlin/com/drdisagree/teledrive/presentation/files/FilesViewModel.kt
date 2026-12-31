@@ -993,9 +993,7 @@ class FilesViewModel(
             // Sharing is deliberately public-drive-only. Never fall back to local file
             // sharing or create an archive for private-drive files or folders.
             if (publicChatId == null || files.any { it.chatId != publicChatId || it.messageId == null }) {
-                _messages.tryEmit(
-                    UiText.Plain("المشاركة متاحة فقط للملفات الموجودة مسبقًا في القناة العامة. ملفات القناة الخاصة لا يمكن مشاركتها.")
-                )
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
                 return@launch
             }
 
