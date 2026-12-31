@@ -32,6 +32,8 @@
 - [x] Firebase Web config added.
 - [x] Firestore rules simplified to permanent public share records only; list/update/delete denied.
 - [x] Fallback page no longer checks expiry or use limits.
+- [x] Public Telegram channel username is displayed as a clickable `t.me/<username>` link in the storage-channel list when the public drive is configured.
+- [x] Telegram contact/channel shortcut remains available under Settings → About; it currently points to `https://t.me/Dictator_EG`.
 - [x] Fallback page hands a validated Telegram public-channel/message target to the existing internal app URI.
 - [ ] Android Firebase Auth and Firestore integration.
 - [ ] Generate cryptographically random permanent share tokens and create records from the app.
