@@ -32,6 +32,7 @@ import com.drdisagree.teledrive.resources.preview_fetch_failed
 import com.drdisagree.teledrive.resources.files_share_public_mixed_selection
 import com.drdisagree.teledrive.resources.files_share_public_encrypted
 import com.drdisagree.teledrive.resources.files_share_public_channel_missing
+import com.drdisagree.teledrive.resources.files_share_not_published
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.message_download_queued
 import com.drdisagree.teledrive.resources.message_file_deleted
@@ -360,8 +361,16 @@ class PreviewViewModel(
             val publicChatId = preferences.publicShareChatId
             val publicUsername = preferences.publicShareUsername
 
-            if (publicChatId == null || file.chatId != publicChatId || file.messageId == null) {
+            if (publicChatId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+            if (file.chatId != publicChatId) {
                 _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
+                return@launch
+            }
+            if (file.messageId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_not_published))
                 return@launch
             }
             if (file.isEncrypted) {
