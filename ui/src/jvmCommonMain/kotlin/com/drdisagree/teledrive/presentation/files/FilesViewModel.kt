@@ -40,6 +40,7 @@ import com.drdisagree.teledrive.presentation.components.zoomedOut
 import com.drdisagree.teledrive.presentation.navigation.Route
 import com.drdisagree.teledrive.resources.files_share_public_encrypted
 import com.drdisagree.teledrive.resources.files_share_public_channel_missing
+import com.drdisagree.teledrive.resources.files_share_not_published
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.files_copied_all
 import com.drdisagree.teledrive.resources.files_copied_partial
@@ -989,8 +990,16 @@ class FilesViewModel(
 
             // Sharing is deliberately public-drive-only. Never fall back to local file
             // sharing or create an archive for private-drive files or folders.
-            if (publicChatId == null || files.any { it.chatId != publicChatId || it.messageId == null }) {
+            if (publicChatId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+            if (files.any { it.chatId != publicChatId }) {
                 _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
+                return@launch
+            }
+            if (files.any { it.messageId == null }) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_not_published))
                 return@launch
             }
 
