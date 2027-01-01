@@ -395,6 +395,7 @@
     <string name="files_share_needs_local">Download these files before sharing them</string>
     <string name="files_share_public_encrypted">Encrypted files cannot be shared through a public Telegram channel.</string>
     <string name="files_share_public_channel_missing">The public share channel is not configured. Reconnect it from Channels.</string>
+    <string name="files_share_not_published">This file has not been published to the connected public channel yet. Upload it there, then try again.</string>
     <string name="files_share_public_mixed_selection">Share public-channel files separately from files in your private drive.</string>
     <string name="files_public_share_warning_title">Share a public link?</string>
     <string name="files_public_share_warning">Anyone who has the public channel link or this message link can view the published file. Continue?</string>
