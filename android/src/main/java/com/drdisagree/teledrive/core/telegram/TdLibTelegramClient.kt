@@ -570,6 +570,43 @@ class TdLibTelegramClient(
             "Telegram public usernames must be 5–32 characters and start with a letter"
         }
 
+        // Reuse an existing public channel only when this Telegram account owns it.
+        // This lets users connect an older channel without copying or moving any messages.
+        val existingChatId = resolvePublicChannel(normalizedUsername)
+        if (existingChatId != null) {
+            val chat = send<TdApi.Chat>(TdApi.GetChat(existingChatId))
+            val type = chat.type as? TdApi.ChatTypeSupergroup
+                ?: throw TelegramException(400, "The username does not belong to a channel")
+            val supergroup = send<TdApi.Supergroup>(TdApi.GetSupergroup(type.supergroupId))
+            if (!type.isChannel ||
+                supergroup.status !is TdApi.ChatMemberStatusCreator ||
+                normalizedUsername !in supergroup.usernames?.activeUsernames.orEmpty()
+            ) {
+                throw TelegramException(403, "You must be the owner of the public channel to connect it")
+            }
+
+            val description = send<TdApi.SupergroupFullInfo>(
+                TdApi.GetSupergroupFullInfo(type.supergroupId)
+            ).description
+            if (!description.contains(PUBLIC_SHARE_CHAT_MARKER)) {
+                val markedDescription = if (description.isBlank()) {
+                    PUBLIC_SHARE_CHAT_MARKER
+                } else {
+                    description + MARKER_SEPARATOR + PUBLIC_SHARE_CHAT_MARKER
+                }
+                send<TdApi.Ok>(TdApi.SetChatDescription(existingChatId, markedDescription))
+            }
+
+            SafeLog.d(TAG, "Connected an existing public share channel")
+            return StorageChannel(
+                chatId = existingChatId,
+                title = chat.title,
+                documentCount = documentCount(existingChatId),
+                isPublicShare = true,
+                publicUsername = normalizedUsername
+            )
+        }
+
         val title = driveTitle(label)
         val chat = send<TdApi.Chat>(
             TdApi.CreateNewSupergroupChat(
@@ -807,9 +844,7 @@ class TdLibTelegramClient(
                     TdApi.GetSupergroupFullInfo(type.supergroupId)
                 )
                 val publicUsername = supergroup.usernames?.activeUsernames?.firstOrNull()
-                val isPublicShare = supergroup.status is TdApi.ChatMemberStatusCreator &&
-                    !publicUsername.isNullOrBlank() &&
-                    fullInfo.description.contains(PUBLIC_SHARE_CHAT_MARKER)
+                val isPublicShare = supergroup.isOwnPublicShare(fullInfo.description)
 
                 if (!supergroup.isOwnPrivate() && !isPublicShare) return@nullIfInaccessible null
 
@@ -857,10 +892,14 @@ class TdLibTelegramClient(
         val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching false
         if (!type.isChannel) return@runCatching false
 
-        val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
+        val fullInfo = send<TdApi.SupergroupFullInfo>(
+            TdApi.GetSupergroupFullInfo(type.supergroupId)
+        )
+        val supergroup = send<TdApi.Supergroup>(TdApi.GetSupergroup(type.supergroupId))
+        if (supergroup.isOwnPublicShare(fullInfo.description)) return@runCatching true
         if (fullInfo.description.contains(STORAGE_CHAT_MARKER)) return@runCatching true
         if (!isDriveTitle(chat.title)) return@runCatching false
-        if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching false
+        if (!supergroup.isOwnPrivate()) return@runCatching false
 
         writeMarker(chatId, fullInfo.description)
         true
@@ -873,6 +912,11 @@ class TdLibTelegramClient(
 
     private fun TdApi.Supergroup.isOwnPrivate(): Boolean =
         status is TdApi.ChatMemberStatusCreator && usernames?.activeUsernames.isNullOrEmpty()
+
+    private fun TdApi.Supergroup.isOwnPublicShare(description: String): Boolean =
+        status is TdApi.ChatMemberStatusCreator &&
+            !usernames?.activeUsernames.isNullOrEmpty() &&
+            description.contains(PUBLIC_SHARE_CHAT_MARKER)
 
     private suspend fun writeMarker(chatId: Long, description: String) {
         if (description.contains(STORAGE_CHAT_MARKER)) return
