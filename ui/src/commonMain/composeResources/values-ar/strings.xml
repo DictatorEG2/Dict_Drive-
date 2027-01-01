@@ -483,6 +483,7 @@
     <string name="files_share_needs_local">نزّل هذه الملفات قبل مشاركتها</string>
     <string name="files_share_public_encrypted">لا يمكن مشاركة الملفات المشفرة عبر قناة Telegram عامة.</string>
     <string name="files_share_public_channel_missing">قناة المشاركة العامة غير مضبوطة. أعد ربطها من صفحة القنوات.</string>
+    <string name="files_share_not_published">هذا الملف لم يُنشر في قناة المشاركة العامة المتصلة بعد. ارفعه إلى القناة أولًا ثم حاول مجددًا.</string>
     <string name="files_share_public_mixed_selection">شارك ملفات القناة العامة بشكل منفصل عن ملفات قناة التخزين الخاصة.</string>
     <string name="files_public_share_warning_title">مشاركة رابط عام؟</string>
     <string name="files_public_share_warning">يمكن لأي شخص يملك رابط القناة العامة أو رابط هذه الرسالة مشاهدة الملف المنشور. هل تريد المتابعة؟</string>
