@@ -756,8 +756,8 @@
     <string name="channels_public_username">اسم مستخدم القناة العامة</string>
     <string name="channels_public_warning">يمكنك ربط قناة عامة تملكها باسم المستخدم، أو إنشاء قناة جديدة. يستطيع كل من يملك رابط القناة أو الرسالة مشاهدة الملفات المنشورة فيها. الملفات التي ترفعها أثناء تفعيل محرك الأقراص هذا ستُنشر مباشرة فيها.</string>
     <string name="channels_public_create">ربط / إنشاء قناة عامة</string>
-    <string name="channels_creating_public_share">جارٍ إنشاء قناة المشاركة العامة</string>
-    <string name="channels_public_share_created">تم إنشاء قناة المشاركة العامة. انتقل إليها قبل رفع الملفات التي تريد مشاركتها.</string>
+    <string name="channels_creating_public_share">جارٍ ربط قناة المشاركة العامة</string>
+    <string name="channels_public_share_created">قناة المشاركة العامة جاهزة. انتقل إليها قبل رفع الملفات التي تريد مشاركتها.</string>
     <string name="channels_no_drives_yet">لا توجد محركات أقراص بعد</string>
     <string name="channels_open_drive">فتح محرك الأقراص</string>
     <string name="channels_opening_drive">جارٍ فتح محرك الأقراص</string>
