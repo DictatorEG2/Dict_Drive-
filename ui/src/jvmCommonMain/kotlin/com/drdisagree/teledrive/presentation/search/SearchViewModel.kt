@@ -32,6 +32,7 @@ import com.drdisagree.teledrive.resources.files_copied_partial
 import com.drdisagree.teledrive.resources.files_share_public_mixed_selection
 import com.drdisagree.teledrive.resources.files_share_public_encrypted
 import com.drdisagree.teledrive.resources.files_share_public_channel_missing
+import com.drdisagree.teledrive.resources.files_share_not_published
 import com.drdisagree.teledrive.resources.message_moved_count
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -278,8 +279,16 @@ class SearchViewModel(
 
             // Search results follow the same public-drive-only sharing policy as Files.
             // Never fall back to sending local files or copying private-drive content.
-            if (publicChatId == null || files.any { it.chatId != publicChatId || it.messageId == null }) {
+            if (publicChatId == null) {
+                notices.post(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+            if (files.any { it.chatId != publicChatId }) {
                 notices.post(UiText.Resource(Res.string.files_share_public_mixed_selection))
+                return@launch
+            }
+            if (files.any { it.messageId == null }) {
+                notices.post(UiText.Resource(Res.string.files_share_not_published))
                 return@launch
             }
 
