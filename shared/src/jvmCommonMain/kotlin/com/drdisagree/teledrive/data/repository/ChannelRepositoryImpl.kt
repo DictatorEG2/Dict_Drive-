@@ -62,11 +62,21 @@ class ChannelRepositoryImpl(
             )
 
         val now = System.currentTimeMillis()
-        remote.firstOrNull { it.isPublicShare }?.let { publicChannel ->
+        val configuredPublicChatId = settingsRepository.preferences.first().publicShareChatId
+        // Keep the user's explicitly configured channel stable when more than one public
+        // share channel is discoverable. Only auto-select one when none is configured.
+        val publicChannel = remote.firstOrNull {
+            it.isPublicShare && it.chatId == configuredPublicChatId
+        } ?: if (configuredPublicChatId == null) {
+            remote.firstOrNull { it.isPublicShare }
+        } else {
+            null
+        }
+        publicChannel?.let { channel ->
             settingsRepository.update {
                 it.copy(
-                    publicShareChatId = publicChannel.chatId,
-                    publicShareUsername = publicChannel.publicUsername
+                    publicShareChatId = channel.chatId,
+                    publicShareUsername = channel.publicUsername
                 )
             }
         }
