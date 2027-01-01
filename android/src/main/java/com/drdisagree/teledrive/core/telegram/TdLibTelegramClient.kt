@@ -580,7 +580,8 @@ class TdLibTelegramClient(
             val supergroup = send<TdApi.Supergroup>(TdApi.GetSupergroup(type.supergroupId))
             if (!type.isChannel ||
                 supergroup.status !is TdApi.ChatMemberStatusCreator ||
-                normalizedUsername !in supergroup.usernames?.activeUsernames.orEmpty()
+                supergroup.usernames?.activeUsernames.orEmpty()
+                    .none { it.equals(normalizedUsername, ignoreCase = true) }
             ) {
                 throw TelegramException(403, "You must be the owner of the public channel to connect it")
             }
@@ -589,10 +590,16 @@ class TdLibTelegramClient(
                 TdApi.GetSupergroupFullInfo(type.supergroupId)
             ).description
             if (!description.contains(PUBLIC_SHARE_CHAT_MARKER)) {
-                val markedDescription = if (description.isBlank()) {
+                val separator = if (description.isBlank()) "" else MARKER_SEPARATOR
+                val availableDescriptionLength =
+                    (255 - separator.length - PUBLIC_SHARE_CHAT_MARKER.length).coerceAtLeast(0)
+                val preservedDescription = description
+                    .take(availableDescriptionLength)
+                    .trimEnd()
+                val markedDescription = if (preservedDescription.isBlank()) {
                     PUBLIC_SHARE_CHAT_MARKER
                 } else {
-                    description + MARKER_SEPARATOR + PUBLIC_SHARE_CHAT_MARKER
+                    preservedDescription + separator + PUBLIC_SHARE_CHAT_MARKER
                 }
                 send<TdApi.Ok>(TdApi.SetChatDescription(existingChatId, markedDescription))
             }
