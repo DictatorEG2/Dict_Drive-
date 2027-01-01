@@ -665,8 +665,8 @@
     <string name="channels_public_share_title">Create public share channel</string>
     <string name="channels_public_badge">PUBLIC</string>
     <string name="channels_public_username">Public channel username</string>
-    <string name="channels_public_warning">This channel is public. Anyone who has its channel or message link can view files posted there. Files uploaded while this drive is active are published directly to this public channel.</string>
-    <string name="channels_public_create">Create public channel</string>
+    <string name="channels_public_warning">Connect a public channel you own by its username, or create a new one. Anyone with its channel or message link can view files posted there. Files uploaded while this drive is active are published directly to it.</string>
+    <string name="channels_public_create">Connect / create channel</string>
     <string name="channels_creating_public_share">Creating public share channel</string>
     <string name="channels_public_share_created">Public share channel created. Switch to it before uploading files you want to share.</string>
     <string name="channels_no_drives_yet">No drives yet</string>
