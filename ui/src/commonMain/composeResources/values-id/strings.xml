@@ -990,8 +990,6 @@
     <string name="about_check_updates">Periksa Pembaruan</string>
     <string name="about_check_updates_summary">Mencari ketersediaan versi terbaru secara manual</string>
     <string name="about_checking">Memeriksa...</string>
-    <string name="about_donate">Traktir saya Kopi</string>
-    <string name="about_donate_summary">Dukung pengembangan aplikasi ini</string>
     <string name="about_no_update">Aplikasi Anda sudah dalam versi terbaru</string>
     <string name="about_update_check_failed">Tidak dapat memeriksa pembaruan</string>
     <string name="about_section_project">Proyek</string>

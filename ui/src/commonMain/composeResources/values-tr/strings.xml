@@ -988,8 +988,6 @@
     <string name="about_check_updates">Güncellemeleri denetle</string>
     <string name="about_check_updates_summary">Bu derlemeyi en son sürümle karşılaştırır</string>
     <string name="about_checking">Denetleniyor…</string>
-    <string name="about_donate">Bana bir kahve ısmarla</string>
-    <string name="about_donate_summary">Uygulamanın arkasındaki emeği destekleyin</string>
     <string name="about_no_update">En son sürümü kullanıyorsunuz</string>
     <string name="about_update_check_failed">Güncellemeler denetlenemedi</string>
     <string name="about_section_project">Proje</string>

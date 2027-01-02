@@ -8,6 +8,8 @@ import com.drdisagree.teledrive.domain.repository.BackupRepository
 import com.drdisagree.teledrive.domain.repository.ChannelRepository
 import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.toUiText
+import com.drdisagree.teledrive.resources.channels_creating_public_share
+import com.drdisagree.teledrive.resources.channels_public_share_created
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_drive_recreated
 import com.drdisagree.teledrive.resources.channels_creating_drive
@@ -81,6 +83,22 @@ class ChannelsViewModel(
             is AppResult.Failure -> result
         }
     }
+
+    fun createPublicShare(label: String, username: String) =
+        run(UiText.Resource(Res.string.channels_creating_public_share)) {
+            channelRepository.createPublicShareChannel(label, username).also { result ->
+                if (result is AppResult.Success) {
+                    // Make the newly-created public drive the active upload destination.
+                    // This prevents users from uploading into their private drive by mistake.
+                    when (val switched = channelRepository.switchTo(result.value.chatId)) {
+                        is AppResult.Success ->
+                            _messages.tryEmit(UiText.Resource(Res.string.channels_public_share_created))
+                        is AppResult.Failure ->
+                            _messages.tryEmit(switched.error.toUiText())
+                    }
+                }
+            }
+        }
 
     fun switchTo(chatId: Long) =
         run(UiText.Resource(Res.string.channels_opening_drive)) { channelRepository.switchTo(chatId) }

@@ -966,8 +966,6 @@
     <string name="about_check_updates">Kiểm tra cập nhật</string>
     <string name="about_check_updates_summary">So sánh bản dựng này với bản phát hành mới nhất</string>
     <string name="about_checking">Đang kiểm tra…</string>
-    <string name="about_donate">Mời tôi một ly cà phê</string>
-    <string name="about_donate_summary">Ủng hộ công sức phát triển ứng dụng</string>
     <string name="about_no_update">Bạn đang dùng phiên bản mới nhất</string>
     <string name="about_update_check_failed">Không thể kiểm tra bản cập nhật</string>
     <string name="about_section_project">Dự án</string>

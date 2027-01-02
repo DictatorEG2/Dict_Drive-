@@ -1032,8 +1032,6 @@
     <string name="about_check_updates">Перевірити оновлення</string>
     <string name="about_check_updates_summary">Порівнює цю збірку з останнім випуском</string>
     <string name="about_checking">Перевірка…</string>
-    <string name="about_donate">Пригостіть мене кавою</string>
-    <string name="about_donate_summary">Підтримайте роботу над застосунком</string>
     <string name="about_no_update">У вас остання версія</string>
     <string name="about_update_check_failed">Не вдалося перевірити оновлення</string>
     <string name="about_section_project">Проєкт</string>

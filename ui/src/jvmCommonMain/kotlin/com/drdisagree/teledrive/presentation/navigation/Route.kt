@@ -44,7 +44,9 @@ sealed interface Route {
         val showHidden: Boolean = false,
         val showArchived: Boolean = false,
         val sortField: String? = null,
-        val sortDescending: Boolean = false
+        val sortDescending: Boolean = false,
+        val remoteChannelUsername: String? = null,
+        val remoteMessageId: Long? = null
     ) : Route
 
     @Serializable

@@ -14,6 +14,7 @@ import com.drdisagree.teledrive.core.files.ImportedFile
 import com.drdisagree.teledrive.core.files.MergedFolders
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.PendingShare
+import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.DriveFolder
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
@@ -37,6 +38,9 @@ import com.drdisagree.teledrive.presentation.components.SelectionCapabilities
 import com.drdisagree.teledrive.presentation.components.zoomedIn
 import com.drdisagree.teledrive.presentation.components.zoomedOut
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.resources.files_share_public_encrypted
+import com.drdisagree.teledrive.resources.files_share_public_channel_missing
+import com.drdisagree.teledrive.resources.files_share_not_published
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.files_copied_all
 import com.drdisagree.teledrive.resources.files_copied_partial
@@ -58,7 +62,9 @@ import com.drdisagree.teledrive.resources.files_queued_for_upload
 import com.drdisagree.teledrive.resources.files_queued_partial
 import com.drdisagree.teledrive.resources.files_removed_local_copies
 import com.drdisagree.teledrive.resources.files_root_name
+import com.drdisagree.teledrive.resources.files_nothing_here_yet
 import com.drdisagree.teledrive.resources.files_share_needs_local
+import com.drdisagree.teledrive.resources.files_share_public_mixed_selection
 import com.drdisagree.teledrive.resources.files_sync_result
 import com.drdisagree.teledrive.resources.message_folder_deleted
 import com.drdisagree.teledrive.resources.message_folder_merged
@@ -75,6 +81,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -108,7 +116,8 @@ class FilesViewModel(
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
     private val clipboard: FileClipboard,
     private val notices: UserNotices,
-    private val mergedFolders: MergedFolders
+    private val mergedFolders: MergedFolders,
+    private val storagePaths: AppStoragePaths
 ) : ViewModel() {
 
     private val folderId: String? = savedStateHandle.toRoute<Route.Files>().folderId
@@ -136,8 +145,8 @@ class FilesViewModel(
     private val _editRequests = MutableSharedFlow<EditNoteRequest>(extraBufferCapacity = 2)
     val editRequests = _editRequests.asSharedFlow()
 
-    private val _shareRequests = MutableSharedFlow<ShareRequest>(extraBufferCapacity = 2)
-    val shareRequests = _shareRequests.asSharedFlow()
+    private val _shareLinkRequests = Channel<String>(Channel.BUFFERED)
+    val shareLinkRequests = _shareLinkRequests.receiveAsFlow()
 
     private val _infoTarget = MutableStateFlow<FileInfoTarget?>(null)
     val infoTarget: StateFlow<FileInfoTarget?> = _infoTarget.asStateFlow()
@@ -960,23 +969,66 @@ class FilesViewModel(
     }
 
     fun shareSelected() {
-        val ids = selection.value.toList()
-        if (ids.isEmpty()) return
+        val fileIds = selection.value.toList()
+        val folderIds = folderSelection.value.toList()
+        if (fileIds.isEmpty() && folderIds.isEmpty()) return
 
         clearSelection()
 
         viewModelScope.launch {
-            val files = fileRepository.getFiles(ids)
-            val paths = files.mapNotNull { it.localPath }
-            if (paths.isEmpty()) {
-                _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
+            val selectedFiles = fileRepository.getFiles(fileIds)
+            val folderFileIds = folderIds.flatMap { fileRepository.fileIdsInTree(it) }
+            val files = (selectedFiles + fileRepository.getFiles(folderFileIds))
+                .distinctBy { it.id }
+
+            if (files.isEmpty()) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_nothing_here_yet))
                 return@launch
             }
 
-            val mimeType = files.map { it.mimeType }.distinct().singleOrNull() ?: "*/*"
-            _shareRequests.tryEmit(ShareRequest(paths, mimeType))
-            if (paths.size < files.size) {
-                _messages.tryEmit(UiText.Resource(Res.string.files_share_needs_local))
+            val preferences = settingsRepository.preferences.first()
+            val publicChatId = preferences.publicShareChatId
+            val publicUsername = preferences.publicShareUsername
+
+            // Sharing is deliberately public-drive-only. Never fall back to local file
+            // sharing or create an archive for private-drive files or folders.
+            if (publicChatId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+            if (files.any { it.chatId != publicChatId }) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
+                return@launch
+            }
+            if (files.any { it.messageId == null }) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_not_published))
+                return@launch
+            }
+
+            if (files.any { it.isEncrypted }) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_encrypted))
+                return@launch
+            }
+            if (publicUsername.isNullOrBlank()) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+
+            try {
+                val links = files.map { file ->
+                    createPermanentShareLink(
+                        name = file.name,
+                        mimeType = file.mimeType,
+                        sizeBytes = file.sizeBytes,
+                        telegramUsername = publicUsername,
+                        messageId = requireNotNull(file.messageId).toString()
+                    )
+                }
+                _shareLinkRequests.send(links.joinToString("\n"))
+            } catch (error: Throwable) {
+                _messages.tryEmit(
+                    UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
+                )
             }
         }
     }

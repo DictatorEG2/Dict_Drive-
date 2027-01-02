@@ -61,6 +61,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -75,6 +76,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -188,6 +191,9 @@ import com.drdisagree.teledrive.resources.files_rename_folder
 import com.drdisagree.teledrive.resources.files_search
 import com.drdisagree.teledrive.resources.files_share_destination_confirm
 import com.drdisagree.teledrive.resources.files_share_destination_title
+import com.drdisagree.teledrive.resources.files_public_share_warning_title
+import com.drdisagree.teledrive.resources.files_public_share_warning
+import com.drdisagree.teledrive.resources.files_public_share_link_copied
 import com.drdisagree.teledrive.resources.files_show_in_file_manager
 import com.drdisagree.teledrive.resources.files_sort
 import com.drdisagree.teledrive.resources.info_details
@@ -223,6 +229,12 @@ fun FilesScreen(
     viewModel: FilesViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val clipboardManager = LocalClipboardManager.current
+    val coroutineScope = rememberCoroutineScope()
+    val publicLinkCopiedMessage = stringResource(Res.string.files_public_share_link_copied)
+    val fileSharer = LocalFileSharer.current
+    val shareChooserTitle = stringResource(Res.string.preview_share_chooser_title)
+    var pendingPublicShareLinks by remember { mutableStateOf<String?>(null) }
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
     val files = viewModel.pagedFiles.collectAsLazyPagingItems()
     val infoTarget by viewModel.infoTarget.collectAsStateWithLifecycle()
@@ -376,14 +388,12 @@ fun FilesScreen(
         }
 
         val actions = buildList {
-            if (filesOnly) {
-                add(
-                    MenuAction(
-                        label = stringResource(Res.string.common_share),
-                        icon = Icons.Filled.Share
-                    ) { viewModel.shareSelected() }
-                )
-            }
+            add(
+                MenuAction(
+                    label = stringResource(Res.string.common_share),
+                    icon = Icons.Filled.Share
+                ) { viewModel.shareSelected() }
+            )
 
             if (state.selectionCount == 1) {
                 add(
@@ -681,6 +691,15 @@ fun FilesScreen(
                                                     Icon(
                                                         Icons.AutoMirrored.Filled.DriveFileMove,
                                                         contentDescription = stringResource(Res.string.files_move)
+                                                    )
+                                                }
+                                            }
+
+                                            IconTooltip(label = stringResource(Res.string.common_share)) {
+                                                IconButton(onClick = { viewModel.shareSelected() }) {
+                                                    Icon(
+                                                        Icons.Filled.Share,
+                                                        contentDescription = stringResource(Res.string.common_share)
                                                     )
                                                 }
                                             }
@@ -1120,12 +1139,27 @@ fun FilesScreen(
         }
     }
 
-    val fileSharer = LocalFileSharer.current
-    val shareChooserTitle = stringResource(Res.string.preview_share_chooser_title)
     LaunchedEffect(Unit) {
-        viewModel.shareRequests.collect { request ->
-            fileSharer.share(request.paths, request.mimeType, shareChooserTitle)
+        viewModel.shareLinkRequests.collect { links ->
+            pendingPublicShareLinks = links
         }
+    }
+
+    pendingPublicShareLinks?.let { links ->
+        ConfirmDialog(
+            title = stringResource(Res.string.files_public_share_warning_title),
+            message = "${stringResource(Res.string.files_public_share_warning)}\n\n$links",
+            confirmLabel = stringResource(Res.string.common_share),
+            onConfirm = {
+                pendingPublicShareLinks = null
+                clipboardManager.setText(AnnotatedString(links))
+                fileSharer.shareText(links, shareChooserTitle)
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(publicLinkCopiedMessage)
+                }
+            },
+            onDismiss = { pendingPublicShareLinks = null }
+        )
     }
 
     val sharedUris by viewModel.sharedUris.collectAsStateWithLifecycle()

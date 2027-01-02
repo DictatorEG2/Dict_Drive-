@@ -75,6 +75,8 @@ class SettingsRepositoryImpl(
             onboardingComplete = this[PreferenceKeys.ONBOARDING_COMPLETE]
                 ?: defaults.onboardingComplete,
             storageChatId = this[PreferenceKeys.STORAGE_CHAT_ID],
+            publicShareChatId = this[PreferenceKeys.PUBLIC_SHARE_CHAT_ID],
+            publicShareUsername = this[PreferenceKeys.PUBLIC_SHARE_USERNAME],
             autoBackupEnabled = this[PreferenceKeys.AUTO_BACKUP_ENABLED]
                 ?: defaults.autoBackupEnabled,
             instantBackupEnabled = this[PreferenceKeys.INSTANT_BACKUP_ENABLED]
@@ -211,6 +213,10 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.ONBOARDING_COMPLETE] = prefs.onboardingComplete
         prefs.storageChatId?.let { this[PreferenceKeys.STORAGE_CHAT_ID] = it }
             ?: remove(PreferenceKeys.STORAGE_CHAT_ID)
+        prefs.publicShareChatId?.let { this[PreferenceKeys.PUBLIC_SHARE_CHAT_ID] = it }
+            ?: remove(PreferenceKeys.PUBLIC_SHARE_CHAT_ID)
+        prefs.publicShareUsername?.let { this[PreferenceKeys.PUBLIC_SHARE_USERNAME] = it }
+            ?: remove(PreferenceKeys.PUBLIC_SHARE_USERNAME)
         this[PreferenceKeys.AUTO_BACKUP_ENABLED] = prefs.autoBackupEnabled
         this[PreferenceKeys.INSTANT_BACKUP_ENABLED] = prefs.instantBackupEnabled
         this[PreferenceKeys.START_WITH_COMPUTER] = prefs.startWithComputer

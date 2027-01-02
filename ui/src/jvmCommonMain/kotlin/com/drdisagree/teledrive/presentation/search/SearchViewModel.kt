@@ -14,6 +14,7 @@ import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.domain.model.FileSortField
 import com.drdisagree.teledrive.domain.model.SortDirection
 import com.drdisagree.teledrive.domain.repository.FileRepository
+import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
 import com.drdisagree.teledrive.domain.usecase.MakeAvailableOfflineUseCase
@@ -23,19 +24,24 @@ import com.drdisagree.teledrive.presentation.common.folderPathOf
 import com.drdisagree.teledrive.presentation.common.toUiText
 import com.drdisagree.teledrive.presentation.components.FileInfoTarget
 import com.drdisagree.teledrive.presentation.files.RenameTarget
-import com.drdisagree.teledrive.presentation.files.ShareRequest
+import com.drdisagree.teledrive.presentation.files.createPermanentShareLink
 import com.drdisagree.teledrive.presentation.navigation.Route
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.files_copied_all
 import com.drdisagree.teledrive.resources.files_copied_partial
-import com.drdisagree.teledrive.resources.files_share_needs_local
+import com.drdisagree.teledrive.resources.files_share_public_mixed_selection
+import com.drdisagree.teledrive.resources.files_share_public_encrypted
+import com.drdisagree.teledrive.resources.files_share_public_channel_missing
+import com.drdisagree.teledrive.resources.files_share_not_published
 import com.drdisagree.teledrive.resources.message_moved_count
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,6 +66,7 @@ class SearchViewModel(
     private val trashRepository: TrashRepository,
     private val transferRepository: TransferRepository,
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
+    private val settingsRepository: SettingsRepository,
     private val notices: UserNotices
 ) : ViewModel() {
 
@@ -201,8 +208,8 @@ class SearchViewModel(
         viewModelScope.launch { ids.forEach { transferRepository.enqueueDownload(it) } }
     }
 
-    private val _shareRequests = MutableSharedFlow<ShareRequest>(extraBufferCapacity = 2)
-    val shareRequests = _shareRequests.asSharedFlow()
+    private val _shareLinkRequests = Channel<String>(Channel.BUFFERED)
+    val shareLinkRequests = _shareLinkRequests.receiveAsFlow()
 
     private val _renameTarget = MutableStateFlow<RenameTarget?>(null)
     val renameTarget: StateFlow<RenameTarget?> = _renameTarget.asStateFlow()
@@ -267,15 +274,52 @@ class SearchViewModel(
 
         clearSelection()
 
-        val paths = files.mapNotNull { it.localPath }
-        if (paths.size < files.size) {
-            notices.post(UiText.Resource(Res.string.files_share_needs_local))
+        viewModelScope.launch {
+            val preferences = settingsRepository.preferences.first()
+            val publicChatId = preferences.publicShareChatId
+            val publicUsername = preferences.publicShareUsername
+
+            // Search results follow the same public-drive-only sharing policy as Files.
+            // Never fall back to sending local files or copying private-drive content.
+            if (publicChatId == null) {
+                notices.post(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+            if (files.any { it.chatId != publicChatId }) {
+                notices.post(UiText.Resource(Res.string.files_share_public_mixed_selection))
+                return@launch
+            }
+            if (files.any { it.messageId == null }) {
+                notices.post(UiText.Resource(Res.string.files_share_not_published))
+                return@launch
+            }
+
+            if (files.any { it.isEncrypted }) {
+                notices.post(UiText.Resource(Res.string.files_share_public_encrypted))
+                return@launch
+            }
+            if (publicUsername.isNullOrBlank()) {
+                notices.post(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+
+            try {
+                val links = files.map { file ->
+                    createPermanentShareLink(
+                        name = file.name,
+                        mimeType = file.mimeType,
+                        sizeBytes = file.sizeBytes,
+                        telegramUsername = publicUsername,
+                        messageId = requireNotNull(file.messageId).toString()
+                    )
+                }
+                _shareLinkRequests.send(links.joinToString("\n"))
+            } catch (error: Throwable) {
+                notices.post(
+                    UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
+                )
+            }
         }
-
-        if (paths.isEmpty()) return
-
-        val mimeType = files.map { it.mimeType }.distinct().singleOrNull() ?: "*/*"
-        _shareRequests.tryEmit(ShareRequest(paths, mimeType))
     }
 
     fun requestRenameSelected() {

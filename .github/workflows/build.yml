@@ -2,10 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [master]
+    branches: [master, feature/dict-drive-branding]
     paths-ignore:
       - "**.md"
-      - "**.yml"
       - LICENSE
       - .github/screenshots/**
       - website/**
@@ -50,7 +49,7 @@ jobs:
   android:
     name: Android
     needs: tests
-    if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'build') }}
+    if: ${{ always() && needs.tests.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -65,13 +64,20 @@ jobs:
       - name: Build FFmpeg audio decoder
         uses: ./.github/actions/build-ffmpeg-decoder
 
-      - name: Decode keystore
-        if: ${{ github.event_name != 'pull_request' }}
-        run: echo "${{ secrets.KEYSTORE }}" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+      - name: Decode keystore when configured
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE }}
+        shell: bash
+        run: |
+          if [[ -n "$KEYSTORE_B64" ]]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/keystore.jks" >> "$GITHUB_ENV"
+          else
+            echo "No release keystore configured; using Android's default debug signing key."
+          fi
 
       - name: Assemble debug APKs
         env:
-          KEYSTORE_FILE: ${{ github.event_name != 'pull_request' && format('{0}/keystore.jks', runner.temp) || '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}

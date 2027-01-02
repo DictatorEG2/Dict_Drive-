@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="TeleDrive icon">
+<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="Dict_Drive icon">
 
-# TeleDrive
+# Dict_Drive
 
 Dosyalarınızı, depolama alanı olarak özel bir Telegram kanalı kullanarak yedekleyin ve gözden geçirin.
 
@@ -14,11 +14,10 @@ Dosyalarınızı, depolama alanı olarak özel bir Telegram kanalı kullanarak y
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-111111?style=for-the-badge&logo=apple&logoColor=white)](#gereksinimler)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose%20Multiplatform-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
-[![Release](https://img.shields.io/github/v/release/Mahmud0808/TeleDrive?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Mahmud0808/TeleDrive/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Mahmud0808/TeleDrive/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Mahmud0808/TeleDrive/releases)
+[![Release](https://img.shields.io/github/v/release/DictatorEG2/Dict_Drive-?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/DictatorEG2/Dict_Drive-/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/DictatorEG2/Dict_Drive-/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/DictatorEG2/Dict_Drive-/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-6750A4?style=for-the-badge&logo=apache&logoColor=white)](../LICENSE)
 <br><br>
-<a href="https://www.buymeacoffee.com/DrDisagree"><img src="https://raw.githubusercontent.com/Mahmud0808/ColorBlendr/master/.github/resources/bmc-button.png" width="30%" alt="Buy me a coffee" /></a>
 </div>
 
 ---
@@ -36,8 +35,8 @@ Dosyalarınızı, depolama alanı olarak özel bir Telegram kanalı kullanarak y
 
 ## Hakkında
 
-TeleDrive dosyalarınızı kendi hesabınızdaki özel bir Telegram kanalında saklar.
-TeleDrive sunucusu yoktur ve bizde hesap açmanız gerekmez. Uygulama yerel bir
+Dict_Drive dosyalarınızı kendi hesabınızdaki özel bir Telegram kanalında saklar.
+Dict_Drive sunucusu yoktur ve bizde hesap açmanız gerekmez. Uygulama yerel bir
 dizin tutar, böylece göz atma ve arama hızlı kalır ve çevrimdışı da çalışır.
 
 Tek bir Compose Multiplatform kod tabanı Android uygulamasını ve Windows, Linux
@@ -68,10 +67,10 @@ x86_64 ve macOS masaüstü uygulamalarını oluşturur. Hepsi depolama motorunu,
 
 ### Windows
 
-[Sürümler sayfasından](../../../releases) `TeleDrive-<version>.msi` / `TeleDrive-<version>.exe` dosyasını
+[Sürümler sayfasından](../../../releases) `Dict_Drive-<version>.msi` / `Dict_Drive-<version>.exe` dosyasını
 indirip çalıştırın. Yönetici izni istemeden kullanıcı bazında kurulur, Başlat
 menüsüne ve masaüstüne kısayol ekler ve Windows Ayarları'ndan kaldırılır.
-Oturumunuz ve ayarlarınız `%APPDATA%\TeleDrive` içinde durur ve yeniden
+Oturumunuz ve ayarlarınız `%APPDATA%\Dict_Drive` içinde durur ve yeniden
 kurulumlarda korunur.
 
 ### Linux (x86_64)
@@ -81,9 +80,9 @@ kurulumlarda korunur.
 
 **AppImage** (2022 veya sonrasından çoğu dağıtım)
 
-1. `TeleDrive-<version>-x86_64.AppImage` dosyasını indirin.
+1. `Dict_Drive-<version>-x86_64.AppImage` dosyasını indirin.
 2. Çalıştırılabilir yapın: sağ tık → **Properties** → **Allow executing file as
-   program** ya da `chmod +x TeleDrive-<version>-x86_64.AppImage`.
+   program** ya da `chmod +x Dict_Drive-<version>-x86_64.AppImage`.
 3. Çift tıklayın.
 
 **.deb** (Ubuntu 24.04, Debian 13 veya daha yenisi)
@@ -98,15 +97,15 @@ sudo apt install ./teledrive_<version>_amd64.deb
 sudo dnf install ./teledrive-<version>.x86_64.rpm
 ```
 
-Ardından TeleDrive'ı uygulamalar menüsünden açın.
+Ardından Dict_Drive'ı uygulamalar menüsünden açın.
 
-Oturumunuz ve ayarlarınız `~/.local/share/TeleDrive` içinde durur.
+Oturumunuz ve ayarlarınız `~/.local/share/Dict_Drive` içinde durur.
 
 ### macOS (Apple Silicon)
 
-[Sürümler sayfasından](../../../releases) `TeleDrive-<version>.dmg` dosyasını
-indirin, açın ve TeleDrive'ı Uygulamalar klasörüne sürükleyin. Derleme yalnızca
-Apple Silicon içindir, çünkü TeleDrive'ın kullandığı yerel Telegram kitaplığının
+[Sürümler sayfasından](../../../releases) `Dict_Drive-<version>.dmg` dosyasını
+indirin, açın ve Dict_Drive'ı Uygulamalar klasörüne sürükleyin. Derleme yalnızca
+Apple Silicon içindir, çünkü Dict_Drive'ın kullandığı yerel Telegram kitaplığının
 Intel Mac derlemesi yoktur.
 
 Uygulama bir Apple Developer ID ile imzalı değildir, bu yüzden Gatekeeper ilk
@@ -114,10 +113,10 @@ açılışta onu engeller. Karantina işaretini bir kez kaldırın, sonrasında 
 şekilde açılır:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/TeleDrive.app
+xattr -dr com.apple.quarantine /Applications/Dict_Drive.app
 ```
 
-Oturumunuz ve ayarlarınız `~/Library/Application Support/TeleDrive` içinde durur.
+Oturumunuz ve ayarlarınız `~/Library/Application Support/Dict_Drive` içinde durur.
 
 Medya önizlemesi kurulumdan hemen sonra çalışır. Windows derlemesinde olduğu
 gibi uygulama kendi libVLC kopyasıyla gelir, başka bir şey kurmanız gerekmez.
@@ -132,11 +131,11 @@ mimarisine göre ayrılmıştır, cihazınıza uyanı seçin:
 
 | APK | Ne zaman kullanılır |
 | --- | --- |
-| `TeleDrive-<version>-arm64-v8a-release.apk` | Son yıllardaki neredeyse tüm telefonlar |
-| `TeleDrive-<version>-armeabi-v7a-release.apk` | Eski 32 bit cihazlar |
-| `TeleDrive-<version>-x86_64-release.apk` | 64 bit emülatörler ve x86 Chromebook'lar |
-| `TeleDrive-<version>-x86-release.apk` | 32 bit x86, eski emülatörler dışında nadir |
-| `TeleDrive-<version>-universal-release.apk` | Emin değilseniz veya alışılmadık bir yere kuruyorsanız |
+| `Dict_Drive-<version>-arm64-v8a-release.apk` | Son yıllardaki neredeyse tüm telefonlar |
+| `Dict_Drive-<version>-armeabi-v7a-release.apk` | Eski 32 bit cihazlar |
+| `Dict_Drive-<version>-x86_64-release.apk` | 64 bit emülatörler ve x86 Chromebook'lar |
+| `Dict_Drive-<version>-x86-release.apk` | 32 bit x86, eski emülatörler dışında nadir |
+| `Dict_Drive-<version>-universal-release.apk` | Emin değilseniz veya alışılmadık bir yere kuruyorsanız |
 
 Evrensel derleme tüm mimarileri birlikte içerir, bu yüzden yedek seçeneğe
 ihtiyacınız yoksa belirli bir derlemeyi tercih edin. Boyutun büyük kısmı,
@@ -153,7 +152,7 @@ uygulamanın üzerine kurulduğu resmi Telegram kitaplığı TDLib'dir.
 Bilgileri almak için [my.telegram.org](https://my.telegram.org) adresinde giriş
 yapın, *API development tools* bölümünü açın ve bir uygulama adı ile kısa ad
 girin. Mantıklı herhangi bir şey olur, platform ve açıklama önemli değildir.
-Sayfa ardından bir **api_id** ve bir **api_hash** gösterir; TeleDrive ilk
+Sayfa ardından bir **api_id** ve bir **api_hash** gösterir; Dict_Drive ilk
 açılışta bunları ister.
 
 API ID ve hash'i uygulama çalışırken girersiniz ve cihazda şifreli saklanır.
@@ -164,8 +163,8 @@ birleştirilmez ve başkasına uygulanan bir hız sınırı sizi etkilemez.
 ## Başlarken
 
 ```bash
-git clone https://github.com/Mahmud0808/TeleDrive.git
-cd TeleDrive
+git clone https://github.com/DictatorEG2/Dict_Drive-.git
+cd Dict_Drive
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
@@ -209,7 +208,7 @@ bildirir, böylece son kullanıcıların yalnızca
 libVLC Linux'ta pakete dahil edilmez, bunun yerine paket bağımlılığı olarak gelir.
 
 `packageAppImage`, aynı uygulama klasöründen
-`desktop/build/appimage/TeleDrive-<version>-x86_64.AppImage` dosyasını üretir ve
+`desktop/build/appimage/Dict_Drive-<version>-x86_64.AppImage` dosyasını üretir ve
 derleme makinesinde kurulu libVLC'yi eklentilerinin ihtiyaç duyduğu
 kitaplıklarla birlikte paketler.
 [`desktop/packaging/linux/build-appimage.sh`](../desktop/packaging/linux/build-appimage.sh)
@@ -225,20 +224,20 @@ belirler; sürüm derlemeleri Ubuntu 22.04 kullanır.
 ## Mevcut dosyaları aktarma
 
 Bir kanalda, grupta veya Kayıtlı Mesajlar'da zaten dosyalarınız mı var?
-Onları TeleDrive'ın oluşturduğu sürücüye iletin; bir sonraki senkronizasyondan
+Onları Dict_Drive'ın oluşturduğu sürücüye iletin; bir sonraki senkronizasyondan
 sonra uygulamada görünürler. İletme Telegram sunucularında gerçekleşir, bu
 yüzden hiçbir şey yeniden indirilmez veya yüklenmez ve her boyuttaki dosya
 saniyeler içinde gelir.
 
-Telegram uygulamasında mesajları seçin, TeleDrive kanalınıza iletin, ardından
-TeleDrive'da yenilemek için aşağı çekin.
+Telegram uygulamasında mesajları seçin, Dict_Drive kanalınıza iletin, ardından
+Dict_Drive'da yenilemek için aşağı çekin.
 
 İletilen dosyalarda nelerle karşılaşırsınız:
 
 - Yalnızca **dosya olarak** gönderilen mesajlar alınır. Normal şekilde
   gönderilen bir fotoğraf veya video Telegram tarafından sıkıştırılarak medya
   mesajına dönüşür ve bunlar atlanır. Bunun yerine dosyanın orijinal halini iletin.
-- **Açıklamalar değiştirilir.** TeleDrive her dosyanın adını, klasörünü ve
+- **Açıklamalar değiştirilir.** Dict_Drive her dosyanın adını, klasörünü ve
   işaretlerini açıklamada saklar, bu yüzden ilk yeniden adlandırma, taşıma veya
   çöp kutusuna atma mesajdaki metnin üzerine yazar.
 - **Sağlama toplamı kaydedilmez**, çünkü dosya hiç yerel olarak okunmaz. Yinelenen
@@ -291,7 +290,7 @@ yüzden oluştururken bir ipucu belirleyin ve parolayı ipucuna yazmayın.
 
 - Telegram'ın dosya başına sınırını aşan bir dosya birden fazla mesaj olarak
   saklanır, bu yüzden Telegram uygulamasında açıldığında dosyanın tamamı yerine
-  parçalar görünür. Onu yalnızca TeleDrive yeniden birleştirir.
+  parçalar görünür. Onu yalnızca Dict_Drive yeniden birleştirir.
 - Akış, dosyanın tamamını değil oynattığı kareleri doğrular. İndirme her şeyi
   doğrular, bu yüzden bütünlük hızlı başlamaktan daha önemliyse onu kullanın.
 - Telegram, gönderilmiş bir mesajdaki belgeyi yeniden adlandıramaz, bu yüzden
@@ -325,5 +324,5 @@ TDLib BSL-1.0 lisanslıdır. Önceden derlenmiş Android sarmalayıcısı (`tdli
 ---
 
 <div align="center">
-<sub>TeleDrive bağımsız bir projedir; Telegram ile bağlantılı değildir ve Telegram tarafından onaylanmamıştır.</sub>
+<sub>Dict_Drive bağımsız bir projedir; Telegram ile bağlantılı değildir ve Telegram tarafından onaylanmamıştır.</sub>
 </div>

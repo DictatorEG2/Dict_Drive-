@@ -52,6 +52,7 @@ import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollecti
 import com.drdisagree.teledrive.presentation.components.rememberToolbarLift
 import com.drdisagree.teledrive.presentation.platform.LocalImagePicker
 import com.drdisagree.teledrive.presentation.platform.PickResult
+import com.drdisagree.teledrive.resources.channels_public_share_title
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.channels_create_one_teledrive_store
 import com.drdisagree.teledrive.resources.channels_creates_private_channel_account
@@ -70,11 +71,13 @@ import org.koin.compose.viewmodel.koinViewModel
 import com.drdisagree.teledrive.presentation.channels.components.ChannelRow
 import com.drdisagree.teledrive.presentation.channels.components.DeleteChannelDialog
 import com.drdisagree.teledrive.presentation.channels.components.ChannelNameDialog
+import com.drdisagree.teledrive.presentation.channels.components.PublicShareChannelDialog
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -87,6 +90,7 @@ fun ChannelsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showCreate by remember { mutableStateOf(false) }
+    var showCreatePublic by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<DriveChannel?>(null) }
     var deleteTarget by remember { mutableStateOf<DriveChannel?>(null) }
     var pictureTarget by remember { mutableStateOf<DriveChannel?>(null) }
@@ -106,6 +110,16 @@ fun ChannelsScreen(
                 viewModel.create(label)
             },
             onDismiss = { showCreate = false }
+        )
+    }
+
+    if (showCreatePublic) {
+        PublicShareChannelDialog(
+            onConfirm = { label, username ->
+                showCreatePublic = false
+                viewModel.createPublicShare(label, username)
+            },
+            onDismiss = { showCreatePublic = false }
         )
     }
 
@@ -187,6 +201,17 @@ fun ChannelsScreen(
                 actions = {
                     GlassToolbarItem {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconTooltip(label = stringResource(Res.string.channels_public_share_title)) {
+                                IconButton(
+                                    onClick = { showCreatePublic = true },
+                                    enabled = working == null
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Share,
+                                        contentDescription = stringResource(Res.string.channels_public_share_title)
+                                    )
+                                }
+                            }
                             IconTooltip(label = stringResource(Res.string.channels_look_drives)) {
                                 IconButton(onClick = viewModel::refresh) {
                                     Icon(

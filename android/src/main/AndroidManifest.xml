@@ -76,6 +76,28 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="dictdrive"
+                    android:host="share"
+                    android:path="/public" />
+            </intent-filter>
+
+            <!-- HTTPS share URLs can be opened in Dict_Drive after the user selects the app.
+                 autoVerify stays disabled until the real release signing fingerprint is known. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="dictdrive-cfa73.web.app"
+                    android:pathPrefix="/s/" />
+            </intent-filter>
         </activity>
 
         <activity-alias

@@ -27,6 +27,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -39,6 +41,7 @@ import com.drdisagree.teledrive.presentation.common.AppBackHandler
 import com.drdisagree.teledrive.presentation.common.dateFor
 import com.drdisagree.teledrive.presentation.common.isInitialLoad
 import com.drdisagree.teledrive.presentation.components.CollectionShortcuts
+import com.drdisagree.teledrive.presentation.components.ConfirmDialog
 import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.FileInfoSheet
 import com.drdisagree.teledrive.presentation.components.FileListItem
@@ -77,11 +80,14 @@ import com.drdisagree.teledrive.resources.app_search_name_filter_type
 import com.drdisagree.teledrive.resources.common_back
 import com.drdisagree.teledrive.resources.common_clear
 import com.drdisagree.teledrive.resources.common_rename
+import com.drdisagree.teledrive.resources.common_share
 import com.drdisagree.teledrive.resources.files_copy_here
 import com.drdisagree.teledrive.resources.files_copy_to
 import com.drdisagree.teledrive.resources.files_move_here
 import com.drdisagree.teledrive.resources.files_move_to
 import com.drdisagree.teledrive.resources.files_rename_file
+import com.drdisagree.teledrive.resources.files_public_share_warning_title
+import com.drdisagree.teledrive.resources.files_public_share_warning
 import com.drdisagree.teledrive.resources.preview_share_chooser_title
 import com.drdisagree.teledrive.resources.search_section_files
 import com.drdisagree.teledrive.resources.search_section_folders
@@ -98,6 +104,7 @@ fun SearchScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val results = viewModel.pagedResults.collectAsLazyPagingItems()
+    var pendingPublicShareLinks by remember { mutableStateOf<String?>(null) }
 
     val listState = rememberLazyListState()
     val lifted by rememberToolbarLift(listState)
@@ -473,11 +480,26 @@ fun SearchScreen(
     }
 
     val fileSharer = LocalFileSharer.current
+    val clipboardManager = LocalClipboardManager.current
     val shareChooserTitle = stringResource(Res.string.preview_share_chooser_title)
 
     LaunchedEffect(Unit) {
-        viewModel.shareRequests.collect { request ->
-            fileSharer.share(request.paths, request.mimeType, shareChooserTitle)
+        viewModel.shareLinkRequests.collect { links ->
+            pendingPublicShareLinks = links
         }
+    }
+
+    pendingPublicShareLinks?.let { links ->
+        ConfirmDialog(
+            title = stringResource(Res.string.files_public_share_warning_title),
+            message = "${stringResource(Res.string.files_public_share_warning)}\n\n$links",
+            confirmLabel = stringResource(Res.string.common_share),
+            onConfirm = {
+                pendingPublicShareLinks = null
+                clipboardManager.setText(AnnotatedString(links))
+                fileSharer.shareText(links, shareChooserTitle)
+            },
+            onDismiss = { pendingPublicShareLinks = null }
+        )
     }
 }

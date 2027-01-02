@@ -988,8 +988,6 @@
     <string name="about_check_updates">Buscar actualizaciones</string>
     <string name="about_check_updates_summary">Compara esta compilación con la última versión</string>
     <string name="about_checking">Comprobando…</string>
-    <string name="about_donate">Invítame un café</string>
-    <string name="about_donate_summary">Apoya el trabajo detrás de la app</string>
     <string name="about_no_update">Tienes la última versión</string>
     <string name="about_update_check_failed">No se pudieron buscar actualizaciones</string>
     <string name="about_section_project">Proyecto</string>

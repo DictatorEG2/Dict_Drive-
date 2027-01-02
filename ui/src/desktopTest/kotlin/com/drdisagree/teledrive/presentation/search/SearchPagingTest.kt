@@ -72,6 +72,7 @@ class SearchPagingTest {
             unused(),
             unused(),
             MakeAvailableOfflineUseCase(files, unused()),
+            unused(),
             UserNotices()
         )
 

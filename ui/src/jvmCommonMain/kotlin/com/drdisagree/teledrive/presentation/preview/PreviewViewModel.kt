@@ -9,6 +9,9 @@ import com.drdisagree.teledrive.core.files.DeleteConsentRequest
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.media.LocalStreamServer
 import com.drdisagree.teledrive.core.media.MediaSourceFactory
+import com.drdisagree.teledrive.core.telegram.RemoteDocument
+import com.drdisagree.teledrive.core.telegram.TelegramClient
+import com.drdisagree.teledrive.domain.model.BackupState
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
@@ -24,6 +27,12 @@ import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.UserNotices
 import com.drdisagree.teledrive.presentation.common.toUiText
 import com.drdisagree.teledrive.presentation.navigation.Route
+import com.drdisagree.teledrive.presentation.files.createPermanentShareLink
+import com.drdisagree.teledrive.resources.preview_fetch_failed
+import com.drdisagree.teledrive.resources.files_share_public_mixed_selection
+import com.drdisagree.teledrive.resources.files_share_public_encrypted
+import com.drdisagree.teledrive.resources.files_share_public_channel_missing
+import com.drdisagree.teledrive.resources.files_share_not_published
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.message_download_queued
 import com.drdisagree.teledrive.resources.message_file_deleted
@@ -41,6 +50,8 @@ import com.drdisagree.teledrive.resources.preview_unhidden
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -71,7 +82,8 @@ class PreviewViewModel(
     private val mediaSourceFactory: MediaSourceFactory,
     private val localStreamServer: LocalStreamServer,
     private val notices: UserNotices,
-    private val playbackPositions: PlaybackPositionRepository
+    private val playbackPositions: PlaybackPositionRepository,
+    private val telegramClient: TelegramClient
 ) : ViewModel() {
 
     private val route: Route.Preview = savedStateHandle.toRoute()
@@ -85,13 +97,27 @@ class PreviewViewModel(
     private val _infoTarget = MutableStateFlow<DriveFile?>(null)
     val infoTarget: StateFlow<DriveFile?> = _infoTarget.asStateFlow()
 
+    private val _shareLinkRequests = Channel<String>(Channel.BUFFERED)
+    val shareLinkRequests = _shareLinkRequests.receiveAsFlow()
+
     private val contentCache = mutableMapOf<String, StateFlow<PreviewContent>>()
 
     private val removedHere = mutableSetOf<String>()
+    private var publicShareFile: DriveFile? = null
 
     init {
         viewModelScope.launch {
-            val target = fileRepository.getFile(route.fileId)
+            val shareUsername = route.remoteChannelUsername
+            val shareMessageId = route.remoteMessageId
+            val target = if (!shareUsername.isNullOrBlank() && shareMessageId != null) {
+                val chatId = telegramClient.resolvePublicChannel(shareUsername)
+                val remote = chatId?.let { telegramClient.getDocument(it, shareMessageId) }
+                remote?.takeIf { it.chatId == chatId }?.let(::toPublicShareFile)?.also {
+                    publicShareFile = it
+                }
+            } else {
+                fileRepository.getFile(route.fileId)
+            }
             if (target == null) {
                 _uiState.update { it.copy(closed = true) }
                 return@launch
@@ -125,14 +151,18 @@ class PreviewViewModel(
                 }
             )
 
-            val ids = fileRepository.fileIds(spec)
-            val position = ids.indexOf(target.id)
-            val files = if (position < 0) {
+            val files = if (publicShareFile?.id == target.id) {
                 listOf(target)
             } else {
-                val opened = PageWindow(ids, position, PAGE_WINDOW)
-                window = opened
-                filesFor(opened.initial)
+                val ids = fileRepository.fileIds(spec)
+                val position = ids.indexOf(target.id)
+                if (position < 0) {
+                    listOf(target)
+                } else {
+                    val opened = PageWindow(ids, position, PAGE_WINDOW)
+                    window = opened
+                    filesFor(opened.initial)
+                }
             }
 
             _uiState.update {
@@ -144,6 +174,37 @@ class PreviewViewModel(
                 )
             }
         }
+    }
+
+
+    private fun toPublicShareFile(remote: RemoteDocument): DriveFile {
+        val timestamp = remote.dateSeconds.toLong() * 1_000L
+        return DriveFile(
+            id = "public-share-${remote.chatId}-${remote.messageId}",
+            folderId = null,
+            name = remote.fileName.ifBlank { "Shared file" },
+            sizeBytes = remote.sizeBytes,
+            mimeType = remote.mimeType.ifBlank { "application/octet-stream" },
+            category = FileCategory.fromMimeType(remote.mimeType, remote.fileName),
+            localPath = null,
+            contentHash = null,
+            chatId = remote.chatId,
+            messageId = remote.messageId,
+            remoteFileId = remote.remoteFileId,
+            remoteUniqueId = remote.uniqueFileId,
+            backupState = BackupState.BACKED_UP,
+            isHidden = false,
+            isArchived = false,
+            isFavorite = false,
+            isEncrypted = false,
+            width = null,
+            height = null,
+            durationMs = null,
+            trashedAt = null,
+            createdAt = timestamp,
+            modifiedAt = timestamp,
+            addedAt = timestamp
+        )
     }
 
     private var window: PageWindow? = null
@@ -270,17 +331,22 @@ class PreviewViewModel(
         return localStreamServer.serve(file.name, file.mimeType, source)
     }
 
-    fun observeFile(fileId: String): Flow<DriveFile?> = flow {
-        fileRepository.reconcileLocalCopies(listOf(fileId))
-        emitAll(
-            fileRepository.observeFile(fileId).onEach { file ->
-                if (file == null || file.isTrashed) onFileGone(fileId)
-            }
-        )
+    fun observeFile(fileId: String): Flow<DriveFile?> {
+        val shared = publicShareFile
+        if (shared?.id == fileId) return flowOf(shared)
+
+        return flow {
+            fileRepository.reconcileLocalCopies(listOf(fileId))
+            emitAll(
+                fileRepository.observeFile(fileId).onEach { file ->
+                    if (file == null || file.isTrashed) onFileGone(fileId)
+                }
+            )
+        }
     }
 
     private fun onFileGone(fileId: String) {
-        if (fileId in removedHere) return
+        if (publicShareFile?.id == fileId || fileId in removedHere) return
         val files = _uiState.value.files
         if (files.none { it.id == fileId }) return
 
@@ -291,7 +357,75 @@ class PreviewViewModel(
         _uiState.update { it.copy(files = remaining, closed = remaining.isEmpty()) }
     }
 
+    fun shareLink(file: DriveFile) {
+        viewModelScope.launch {
+            val preferences = settingsRepository.preferences.first()
+            val publicChatId = preferences.publicShareChatId
+            val publicUsername = preferences.publicShareUsername
+
+            if (publicChatId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+            if (file.chatId != publicChatId) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_mixed_selection))
+                return@launch
+            }
+            if (file.messageId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_not_published))
+                return@launch
+            }
+            if (file.isEncrypted) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_encrypted))
+                return@launch
+            }
+            if (publicUsername.isNullOrBlank()) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_share_public_channel_missing))
+                return@launch
+            }
+
+            try {
+                val link = createPermanentShareLink(
+                    name = file.name,
+                    mimeType = file.mimeType,
+                    sizeBytes = file.sizeBytes,
+                    telegramUsername = publicUsername,
+                    messageId = requireNotNull(file.messageId).toString()
+                )
+                _shareLinkRequests.send(link)
+            } catch (error: Throwable) {
+                _messages.tryEmit(
+                    UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
+                )
+            }
+        }
+    }
+
     fun download(file: DriveFile) {
+        if (publicShareFile?.id == file.id) {
+            if (file.remoteFileId == null) {
+                _messages.tryEmit(UiText.Resource(Res.string.preview_fetch_failed))
+                return
+            }
+            viewModelScope.launch {
+                runCatching {
+                    val cached = contentResolver.fetchPublicShare(file)
+                        ?: error("Telegram did not produce a readable cached file")
+                    val updated = file.copy(localPath = cached.absolutePath)
+                    publicShareFile = updated
+                    contentCache.remove(file.id)
+                    _uiState.update { state ->
+                        state.copy(files = state.files.map {
+                            if (it.id == file.id) updated else it
+                        })
+                    }
+                }.onFailure {
+                    _messages.tryEmit(UiText.Resource(Res.string.preview_fetch_failed))
+                }
+            }
+            return
+        }
+
         viewModelScope.launch {
             when (val result = transferRepository.enqueueDownload(file.id)) {
                 is AppResult.Success -> _messages.tryEmit(UiText.Resource(Res.string.message_download_queued))
@@ -301,6 +435,7 @@ class PreviewViewModel(
     }
 
     fun upload(file: DriveFile) {
+        if (publicShareFile?.id == file.id) return
         viewModelScope.launch {
             when (val result = transferRepository.enqueueUpload(file.id)) {
                 is AppResult.Success -> _messages.tryEmit(UiText.Resource(Res.string.message_upload_queued))
@@ -315,6 +450,7 @@ class PreviewViewModel(
     private var pendingLocalCopyId: String? = null
 
     fun freeUpSpace(file: DriveFile) {
+        if (publicShareFile?.id == file.id) return
         removeLocalCopy(file.id)
     }
 
@@ -358,6 +494,7 @@ class PreviewViewModel(
     }
 
     fun setFavorite(file: DriveFile, favorite: Boolean) {
+        if (publicShareFile?.id == file.id) return
         viewModelScope.launch {
             fileRepository.setFilesFavorite(listOf(file.id), favorite)
             refreshFile(file.id)
@@ -370,6 +507,7 @@ class PreviewViewModel(
     }
 
     fun setHidden(file: DriveFile, hidden: Boolean) {
+        if (publicShareFile?.id == file.id) return
         viewModelScope.launch {
             fileRepository.setFilesHidden(listOf(file.id), hidden)
             refreshFile(file.id)
@@ -382,6 +520,7 @@ class PreviewViewModel(
     }
 
     fun setArchived(file: DriveFile, archived: Boolean) {
+        if (publicShareFile?.id == file.id) return
         viewModelScope.launch {
             fileRepository.setFilesArchived(listOf(file.id), archived)
             refreshFile(file.id)
@@ -394,6 +533,7 @@ class PreviewViewModel(
     }
 
     fun rename(file: DriveFile, newName: String) {
+        if (publicShareFile?.id == file.id) return
         viewModelScope.launch {
             when (val result = fileRepository.renameFile(file.id, newName)) {
                 is AppResult.Success -> {
@@ -407,6 +547,7 @@ class PreviewViewModel(
     }
 
     fun moveToTrash(file: DriveFile) {
+        if (publicShareFile?.id == file.id) return
         removedHere += file.id
 
         viewModelScope.launch {

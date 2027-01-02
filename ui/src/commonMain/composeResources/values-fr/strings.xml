@@ -1010,8 +1010,6 @@
     <string name="about_check_updates">Rechercher des mises à jour</string>
     <string name="about_check_updates_summary">Compare cette version avec la dernière publiée</string>
     <string name="about_checking">Vérification…</string>
-    <string name="about_donate">Offrez-moi un café</string>
-    <string name="about_donate_summary">Soutenez le travail derrière l'application</string>
     <string name="about_no_update">Vous avez la dernière version</string>
     <string name="about_update_check_failed">Impossible de rechercher des mises à jour</string>
     <string name="about_section_project">Projet</string>
