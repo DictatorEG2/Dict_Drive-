@@ -81,6 +81,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -143,8 +145,8 @@ class FilesViewModel(
     private val _editRequests = MutableSharedFlow<EditNoteRequest>(extraBufferCapacity = 2)
     val editRequests = _editRequests.asSharedFlow()
 
-    private val _shareLinkRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val shareLinkRequests = _shareLinkRequests.asSharedFlow()
+    private val _shareLinkRequests = Channel<String>(Channel.BUFFERED)
+    val shareLinkRequests = _shareLinkRequests.receiveAsFlow()
 
     private val _infoTarget = MutableStateFlow<FileInfoTarget?>(null)
     val infoTarget: StateFlow<FileInfoTarget?> = _infoTarget.asStateFlow()
@@ -1022,7 +1024,7 @@ class FilesViewModel(
                         messageId = requireNotNull(file.messageId).toString()
                     )
                 }
-                _shareLinkRequests.tryEmit(links.joinToString("\n"))
+                _shareLinkRequests.send(links.joinToString("\n"))
             } catch (error: Throwable) {
                 _messages.tryEmit(
                     UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")

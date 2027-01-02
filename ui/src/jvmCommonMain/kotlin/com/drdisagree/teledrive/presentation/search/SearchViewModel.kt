@@ -38,8 +38,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -206,8 +208,8 @@ class SearchViewModel(
         viewModelScope.launch { ids.forEach { transferRepository.enqueueDownload(it) } }
     }
 
-    private val _shareLinkRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val shareLinkRequests = _shareLinkRequests.asSharedFlow()
+    private val _shareLinkRequests = Channel<String>(Channel.BUFFERED)
+    val shareLinkRequests = _shareLinkRequests.receiveAsFlow()
 
     private val _renameTarget = MutableStateFlow<RenameTarget?>(null)
     val renameTarget: StateFlow<RenameTarget?> = _renameTarget.asStateFlow()
@@ -311,7 +313,7 @@ class SearchViewModel(
                         messageId = requireNotNull(file.messageId).toString()
                     )
                 }
-                _shareLinkRequests.tryEmit(links.joinToString("\n"))
+                _shareLinkRequests.send(links.joinToString("\n"))
             } catch (error: Throwable) {
                 notices.post(
                     UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")

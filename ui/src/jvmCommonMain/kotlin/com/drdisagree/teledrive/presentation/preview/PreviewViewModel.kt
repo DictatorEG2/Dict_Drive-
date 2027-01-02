@@ -50,6 +50,8 @@ import com.drdisagree.teledrive.resources.preview_unhidden
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -95,8 +97,8 @@ class PreviewViewModel(
     private val _infoTarget = MutableStateFlow<DriveFile?>(null)
     val infoTarget: StateFlow<DriveFile?> = _infoTarget.asStateFlow()
 
-    private val _shareLinkRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val shareLinkRequests = _shareLinkRequests.asSharedFlow()
+    private val _shareLinkRequests = Channel<String>(Channel.BUFFERED)
+    val shareLinkRequests = _shareLinkRequests.receiveAsFlow()
 
     private val contentCache = mutableMapOf<String, StateFlow<PreviewContent>>()
 
@@ -390,7 +392,7 @@ class PreviewViewModel(
                     telegramUsername = publicUsername,
                     messageId = requireNotNull(file.messageId).toString()
                 )
-                _shareLinkRequests.tryEmit(link)
+                _shareLinkRequests.send(link)
             } catch (error: Throwable) {
                 _messages.tryEmit(
                     UiText.Plain(error.message ?: "تعذر إنشاء رابط المشاركة. تحقق من اتصال Firebase.")
